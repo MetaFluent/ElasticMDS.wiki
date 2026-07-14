@@ -25,7 +25,9 @@ There are four patterns, along two axes: whether the application checks access *
 
 ### Self-entitlement
 
-The application checks its own access. For each symbol, subscribe to a topic naming the feed and symbol:
+An application that accesses access-controlled data **on its own behalf**. It has its own session with Elastic MDS, and its connection identity is the basis for the entitlement check. Before using a unit of content - whether it comes from Elastic MDS or from an external source - the application checks its own access to it.
+
+For each symbol, subscribe to a topic naming the feed and symbol:
 
 ```
 feed,symbol          e.g.  CTA,R.T
@@ -35,7 +37,9 @@ feed,symbol          e.g.  CTA,R.T
 
 ### Proxy entitlement
 
-An intermediate application - a **proxy** - checks access for its end-users. It connects with its own valid identity, then:
+An application that accesses data **on behalf of some other user identity** - for example a web application whose users log in to see their portfolios. The application (the **proxy**) obtains the data under its own identity - from an external source, or from Elastic MDS - and forwards it to the user, but the entitlement is checked against the **end-user's** identity, not the proxy's.
+
+The proxy connects with its own valid identity, then:
 
 1. When a user starts, subscribe to a **login** topic and keep it open (a forced log-off or a profile change arrives on it):
 
@@ -75,6 +79,5 @@ code,subscription,user-id,application-id,ip-address,feed,entitlements-code[,symb
 
 ## Where to go next
 
-- [[Security & Entitlements|Security]] - the entitlements model and how access is controlled.
 - [[JMS Application Development|Develop-JMS]] - the JMS basics these patterns build on.
 - [[Dynamic Data Conventions|Dynamic-Data-Conventions]] - interpreting the status messages.

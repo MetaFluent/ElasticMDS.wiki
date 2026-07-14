@@ -103,14 +103,15 @@ Content is delivered as JMS `MapMessage`s. Each message carries a type, which th
 - **Image** - the initial, complete set of field values for a topic, sent when the subscription is established.
 - **Update** - a subsequent change to one or more field values.
 - **Status** - a change in the state of the data stream: `OK`, `STALE` (the source may be disconnected), `CLOSED`, `DENIED` (not entitled), or `INVALID` (the request could not be satisfied).
+- **Stream update** - on a multi-stream subscription (a table, view, or multi-key topic), signals a new stream or a change in the collection's ordering. An application that does not maintain collection order can ignore it.
 
-Interpreting these messages correctly - the field and property conventions, the message-type and state codes, and how to read the field values - is covered in detail in [[Dynamic Data Conventions|Dynamic-Data-Conventions]]. The `com.metafluent.jms.common.DynamicDataConventions` class defines the property names and type codes used throughout.
+Interpreting these messages correctly - the field and property conventions, the message-type and state codes, the multi-stream details, and how to read the field values - is covered in detail in [[Dynamic Data Conventions|Dynamic-Data-Conventions]]. The `com.metafluent.jms.common.DynamicDataConventions` class defines the property names and type codes used throughout.
 
 ---
 
 ## Entitlements
 
-Access to content is governed by entitlements. Elastic MDS makes no change to the entitlements model - an application's access is controlled exactly as it was in v5. An application can also check access rights directly over JMS, using a separate entitlements context; see [[Entitlements Context|Entitlements-Context]]. The entitlements model itself is covered in [[Security & Entitlements|Security]].
+An application can query the entitlements system on its own - checking whether an identity is permitted to access a unit of content, without subscribing to the content itself. This is done through a separate JMS context with its own topic conventions. See [[Entitlements Context|Entitlements-Context]].
 
 ---
 

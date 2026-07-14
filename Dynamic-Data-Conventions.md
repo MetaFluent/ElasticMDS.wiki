@@ -23,13 +23,11 @@ Every message carries its type in the `JMS_METAFLUENT_MSG_TYPE` property. An app
 | Type | Meaning |
 |------|---------|
 | **IMAGE** | The complete set of initial field values for a stream, sent when the subscription is established. May also carry a data-condition indication. |
-| **UPDATE** | A change arising from market activity; carries the subset of fields that changed. |
-| **CORRECTION** | A change not arising from market activity. |
-| **RESET** | A change from administrative activity - for example the daily close, which supplies new summary values and resets accumulators such as daily volume. |
+| **UPDATE** | A change to one or more field values. Does not change stream state. |
 | **STATUS** | A change in the data condition or stream state (see below). Carries no field data. |
 | **STREAM_UPDATE** | On a multi-stream topic, signals a new stream or a change in ordering. Carries no field data; apply these in the order received. |
-
-`UPDATE`, `CORRECTION`, and `RESET` never change a stream's state.
+| **CORRECTION** | *(Defined but not currently emitted.)* A change to field values not arising from market activity. |
+| **RESET** | *(Defined but not currently emitted.)* A change from administrative activity, such as the daily close. |
 
 ---
 
@@ -69,9 +67,20 @@ Rules that always hold:
 
 ## Multi-stream topics
 
-A **multi-stream topic** delivers several data streams over a single subscription - a collection such as a portfolio, a yield curve, an order book, or the result of a query. Conceptually the streams are the rows of a table. Each stream still follows the state model independently.
+A **multi-stream topic** delivers several data streams over a single subscription - a collection such as a portfolio, a yield curve, an order book, or the result of a query. Conceptually the streams are the rows of a table. The subscription itself is ordinary; what differs is that the application also receives `STREAM_UPDATE` messages describing the collection's structure.
 
-Collections may be unordered or ordered. For an ordered collection, `STREAM_UPDATE` messages carry `JMS_METAFLUENT_NEXT_ID` / `JMS_METAFLUENT_PREV_ID` so the application can maintain the ordering, and `JMS_METAFLUENT_SYNC` marks the point at which the initial collection is complete. Each stream is identified by `JMS_METAFLUENT_ID`.
+**Stream identifiers.** Each stream in a collection has a unique integer id, in `JMS_METAFLUENT_ID`. A `STREAM_UPDATE` also carries the ids of the next and previous streams (`JMS_METAFLUENT_NEXT_ID` / `JMS_METAFLUENT_PREV_ID`); a next of `-1` marks the tail of the collection and a previous of `-1` marks the head. Ids are unique for the life of the collection and are not reused; do not assume they are sequential. A `STREAM_UPDATE` may also carry human-readable text in `JMS_METAFLUENT_TEXT` for display or logging - do not use it to identify a stream, as it may not be unique.
+
+**Initialization.** On subscribing, the application receives a sequence of `STREAM_UPDATE` messages until its view of the collection matches the provider's; these may not arrive in collection order. When the initial collection is complete, the provider sends one collection-level status message carrying `JMS_METAFLUENT_SYNC = true` (a status with no stream id) - useful for sizing a display or allocating resources.
+
+**Ordering.** An application that maintains the collection's order must process `STREAM_UPDATE` messages strictly in the order received; otherwise its view diverges from the provider's. The provider sends the minimum messages needed - a re-ordering that moves one stream is often a single update. A collection may be static (no changes once complete) or dynamic (streams added, removed, or re-ordered later); design for the dynamic case.
+
+- **Adding a stream** - a `STREAM_UPDATE` with a new id and its next/previous ids.
+- **Removing a stream** - a `STATUS` message with state `CLOSED` for that stream; reconnect its neighbours and reassign head/tail as needed.
+
+**Per-stream state.** Each stream in a collection follows the same state model as a single-stream topic, and a `STREAM_UPDATE` is always the first message for a stream. A stream marked `DENIED` is still part of the underlying collection but is not visible to this application - continue to maintain it. A status message with **no** stream id applies to the collection as a whole (for example, when the subscriber is not entitled to the collection itself).
+
+An application that does not need the collection's structure can ignore the `STREAM_UPDATE` messages and process only the stream data.
 
 ---
 
