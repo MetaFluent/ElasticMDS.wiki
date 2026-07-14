@@ -64,6 +64,23 @@ That is the whole cycle for running the base image directly. Edit `deployment.pr
 
 ---
 
+## Setting up a DNS entry for your API Gateway
+
+Everything you do to monitor and control a running system goes through its **API gateway**, addressed throughout the documentation - and by built-in tools such as `sim-ctl` - by the convention name **`mf-api-gateway`** on port **9090**. The Quick Start mapped that name to `127.0.0.1` in `/etc/hosts` because everything ran on one machine. A real deployment needs the name to resolve from wherever your clients and operators are.
+
+The gateway listens on port 9090 on its host. Make `mf-api-gateway` resolve to that host's address in one of two ways:
+
+- **A DNS A record (preferred).** Add `mf-api-gateway` to your internal DNS, pointing at the gateway host's IP address. Every client and operator on the network then resolves it automatically, and every `http://mf-api-gateway:9090/...` command in these docs works unchanged from any machine.
+- **Per-client `/etc/hosts`.** Where you cannot (or need not) touch DNS, add the same mapping to `/etc/hosts` on each machine that talks to the gateway:
+
+  ```
+  echo "<gateway-host-ip> mf-api-gateway" | sudo tee -a /etc/hosts
+  ```
+
+Either way, the point is that the convention name - not `localhost`, not a raw IP - is what the docs and tools expect, so using it keeps every command portable across machines and deployments. (A topology with more than one gateway is a [[Deployment: Advanced|Deployment-Advanced]] concern.)
+
+---
+
 ## Baking a self-contained image
 
 Running the stock image with runtime config is one option. The deployment project also gives you a second, optional one: **baking**.
@@ -107,23 +124,6 @@ git pull
 ```
 
 `scripts/config-merge --upgrade` performs a three-way merge of the incoming release against your edited `deployment.properties`, preserving your local settings while folding in new or changed upstream properties. Review what it proposes, then complete the `git pull`. If you bake, re-bake after upgrading.
-
----
-
-## Setting up a DNS entry for your API Gateway
-
-Everything you do to monitor and control a running system goes through its **API gateway**, addressed throughout the documentation - and by built-in tools such as `sim-ctl` - by the convention name **`mf-api-gateway`** on port **9090**. The Quick Start mapped that name to `127.0.0.1` in `/etc/hosts` because everything ran on one machine. A real deployment needs the name to resolve from wherever your clients and operators are.
-
-The gateway listens on port 9090 on its host. Make `mf-api-gateway` resolve to that host's address in one of two ways:
-
-- **A DNS A record (preferred).** Add `mf-api-gateway` to your internal DNS, pointing at the gateway host's IP address. Every client and operator on the network then resolves it automatically, and every `http://mf-api-gateway:9090/...` command in these docs works unchanged from any machine.
-- **Per-client `/etc/hosts`.** Where you cannot (or need not) touch DNS, add the same mapping to `/etc/hosts` on each machine that talks to the gateway:
-
-  ```
-  echo "<gateway-host-ip> mf-api-gateway" | sudo tee -a /etc/hosts
-  ```
-
-Either way, the point is that the convention name - not `localhost`, not a raw IP - is what the docs and tools expect, so using it keeps every command portable across machines and deployments. (A topology with more than one gateway is a [[Deployment: Advanced|Deployment-Advanced]] concern.)
 
 ---
 
