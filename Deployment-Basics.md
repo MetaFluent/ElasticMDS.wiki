@@ -115,7 +115,13 @@ Any standard OCI container registry works. Common choices:
 - **A cloud provider registry** - AWS Elastic Container Registry (ECR), Azure Container Registry (ACR), or Google Artifact Registry - if you already run in that cloud.
 - **A self-hosted registry** - such as Harbor or the CNCF `distribution` registry - for a fully on-premises, air-gapped setup.
 
-The pattern is the same in every case: authenticate Docker to your registry, then `docker tag` and `docker push` the image - one you built, or a mirror of a stock base - into it. Each service is launched from an image reference in the deployment project's `scripts/start`; a supported option to point that at your own registry is planned. We will expand this section with worked, per-vendor steps.
+The pattern is the same in every case: authenticate Docker to your registry, then `docker tag` and `docker push` the image - one you built, or a mirror of a stock base - into it, under the same image names. `scripts/start` pulls from MetaFluent's registry (`ghcr.io/metafluent`) by default; point it at your own with `--registry`:
+
+```
+scripts/start --registry registry.example.internal/metafluent
+```
+
+We will expand this section with worked, per-vendor steps.
 
 ---
 
