@@ -108,21 +108,19 @@ You are looking for `state: FULLY_OPERATIONAL` on every component, including the
 
 ## Step 6 - Watch the data
 
-The sample applications - with full source and build instructions - live in the **MetaFluent JMS SDK**, a repository you clone directly. Clone it and build the samples following its README, then run the sample subscriber, asking for a single instrument - here, Vodafone on the simulated `RDF` service:
+The sample applications ship in the **MetaFluent JMS SDK**. Clone it - the `stable` branch tracks the current demo milestone - and run the prebuilt subscriber (no build needed), asking for a single instrument - here, Vodafone on the simulated `RDF` service:
 
 ```
-git clone git@github.com:MetaFluent/<jms-sdk-repo>.git
-cd <jms-sdk-repo>
-# build per the SDK README, then:
-java -cp client.jar:libs/* com.metafluent.examples.simplesub.SimpleSubscriber \
-     -connect localhost:8900 \
-     -context com.metafluent.jms_context.mds \
-     RDF.VOD.L
+git clone --depth 1 -b stable git@github.com:MetaFluent/jms-sdk.git
+cd jms-sdk
+java -cp "bin/SimpleSubscriberApplication.jar:lib/*" \
+     com.metafluent.examples.simplesub.SimpleSubscriber \
+     -connect localhost:8900 -context com.metafluent.jms_context.mds RDF.VOD.L
 ```
 
-You will see an **image** first - a full snapshot of the instrument's current field values - followed by a steady stream of **updates** as the simulated data changes.
+You will see an `Image:` line - a full snapshot of the instrument's current field values - followed by `UPDATE:` lines as the simulated data changes. Press `Ctrl+C` to stop.
 
-Press `Ctrl+C` to stop the subscriber. To learn the subscription model properly - topics, contexts, message types, and how your existing JMS code carries over - see **[[JMS Application Development|Develop-JMS]]**.
+To learn the subscription model - contexts, topics, message types, and how your existing MetaFluent v5 JMS code carries over unchanged - see **[[JMS Application Development|Develop-JMS]]**.
 
 ---
 
