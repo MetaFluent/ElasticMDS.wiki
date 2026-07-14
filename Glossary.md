@@ -16,7 +16,7 @@ Definitions of the terms used across this documentation. Each term is defined on
 
 **Content table** - The representation of content as a set of fields with identified rows. Applications read content tables with SQL or subscribe to them by topic.
 
-**Context** - The named context under which a session accesses content. It determines how topic names are interpreted and which features are available. Applications written for MetaFluent v5 use the `com.metafluent.jms_context.mds` context and run unchanged; the **MarketData** context is the current context and provides additional features. See [[JMS Application Development|Develop-JMS]].
+**Context** - The named context an application selects (the `-context` value, or the `ContextName` property), which determines the topic-naming convention. Applications written for MetaFluent v5 use `com.metafluent.jms_context.mds` and get the v5 `feed.symbol` grammar, unchanged; `MarketData-6.0.0` is an explicit opt-in for generic, schema-qualified addressing. See [[JMS Application Development|Develop-JMS]].
 
 **Deployment project** - A repository that packages the configuration and the `start` / `stop` scripts for running one Elastic MDS image - for example, `deploy-mf-mds-consolidated`. Each deployment project pairs with a corresponding image. See [[Deployment: Basics|Deployment-Basics]].
 
