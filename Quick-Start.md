@@ -4,7 +4,7 @@ This guide takes you from nothing to a **running Elastic MDS system streaming si
 
 Elastic MDS is a set of cooperating services. This guide runs them together on one machine using Docker Compose, because that is the quickest way to get going - but the services are not tied to Compose, or to any one machine (more on that below).
 
-> **What this is - and what it isn't.** This Quick Start runs Elastic MDS on a single host and feeds it with a simulator that replays recorded market data. It is the fastest way to see the system working and to explore it hands-on - an **evaluation and learning setup**. It is not how you would run Elastic MDS for real: a production system spreads its work across machines and scales the parts that need it. There is no rush to get there - when you are ready, **[[Deployment: Basics|Deployment-Basics]]** walks you through the options gently.
+> **What this is - and what it isn't.** This Quick Start runs Elastic MDS on a single host and feeds it with a simulator that replays recorded market data. It is the fastest way to see the system working and to explore it hands-on - an **evaluation and learning setup**. It is not how you would run Elastic MDS for real: a production system spreads its work across machines and scales the parts that need it. There is no rush to get there - when you are ready, **[[Deployment: Basics|Deployment-Basics]]** walks you through the options.
 
 **Audience:** anyone evaluating Elastic MDS. No prior MetaFluent knowledge assumed.
 
@@ -40,11 +40,13 @@ You should see `Login Succeeded`.
 
 ## Step 2 - Set up the gateway hostname
 
-Everything you do with a running Elastic MDS system - checking health, reading statistics, controlling it - goes through its **API gateway**. Across the documentation, and in real deployments, the gateway is addressed by a stable convention name: **`mf-api-gateway`**. Map that name to your own machine now, before you start anything, so the same commands work here and everywhere else:
+Everything you do to monitor an Elastic MDS system - checking health, reading statistics, controlling it - goes through its **API gateway**. Across the documentation, and in real deployments, the gateway is addressed by a stable convention name: **`mf-api-gateway`**. Map that name to your own system now, before you start anything, so the same commands work here and everywhere else:
 
 ```
 echo "127.0.0.1 mf-api-gateway" | sudo tee -a /etc/hosts
 ```
+
+This `/etc/hosts` entry is all you need for this single-machine demo. For a permanent, network-wide mapping - a real DNS entry rather than a hosts file - see [Setting up a DNS entry for your API Gateway](Deployment-Basics#setting-up-a-dns-entry-for-your-api-gateway).
 
 **Why this matters.** Using the convention name (rather than `localhost`) means every gateway command in this guide, in the rest of the docs, and the built-in tools such as `sim-ctl` - which is hardwired to `mf-api-gateway:9090` - all work unchanged, here and when you later move to a multi-container or production deployment. It is a small step that keeps your commands portable.
 
