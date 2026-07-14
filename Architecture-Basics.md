@@ -65,7 +65,7 @@ The [[Quick Start|Quick-Start]] exercised this path directly: the sample subscri
 
 ## Standard interfaces, existing skills
 
-The client interfaces are the industry standards - **JMS, JDBC, SQL-92, and REST**. A developer who knows those already knows how to work against Elastic MDS. Applications written for MetaFluent v5 run unchanged; see [[JMS Application Development|Develop-JMS]] for the one point of difference (topic-context syntax).
+The client interfaces are the industry standards - **JMS, JDBC, SQL, and REST**. A developer who knows those already knows how to work against Elastic MDS. Applications written for MetaFluent v5 run unchanged; see [[JMS Application Development|Develop-JMS]] for the one point of difference (topic-context syntax).
 
 ---
 
