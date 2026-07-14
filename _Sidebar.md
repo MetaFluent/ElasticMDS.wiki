@@ -28,7 +28,7 @@
 **Developing Applications**
 - [[JMS|Develop-JMS]]
 - [[JDBC|Develop-JDBC]]
-- [[REST / API|Develop-REST]]
 
 **Reference**
+- [[REST API|REST-API]]
 - [[Release Notes & Compatibility|Release-Notes]]
