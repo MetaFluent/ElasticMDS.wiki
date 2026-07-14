@@ -29,6 +29,7 @@
 - [[JMS|Develop-JMS]]
 - [[JDBC|Develop-JDBC]]
 - [[Dynamic Data Conventions|Dynamic-Data-Conventions]]
+- [[Entitlements Context|Entitlements-Context]]
 
 **Reference**
 - [[REST API|REST-API]]

@@ -110,7 +110,7 @@ Interpreting these messages correctly - the field and property conventions, the 
 
 ## Entitlements
 
-Access to content is governed by entitlements. Elastic MDS makes no change to the entitlements model - an application's access is controlled exactly as it was in v5, including the separate entitlements context used for access-control. See [[Security & Entitlements|Security]].
+Access to content is governed by entitlements. Elastic MDS makes no change to the entitlements model - an application's access is controlled exactly as it was in v5. An application can also check access rights directly over JMS, using a separate entitlements context; see [[Entitlements Context|Entitlements-Context]]. The entitlements model itself is covered in [[Security & Entitlements|Security]].
 
 ---
 
