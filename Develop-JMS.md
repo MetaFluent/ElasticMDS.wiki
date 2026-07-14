@@ -109,6 +109,20 @@ Interpreting these messages correctly - the field and property conventions, the 
 
 ---
 
+## Application design: threading and scalability
+
+A subscriber receives messages on the provider's callback (message-listener) thread. Doing all of your processing on that thread is the simplest approach but limits throughput.
+
+**Process off the callback thread.** For a scalable application, keep the callback thread's work to a minimum - typically just queuing each message for a separate worker thread or thread pool. This off-loads processing from the dispatch thread. If you use a pool, preserve the order of messages within a single stream. Moving work off the callback thread trades a little latency (the hand-off and its synchronisation) for throughput; careful design keeps that overhead small.
+
+**Cache pattern.** An application that does not need to act on every message can have its worker threads apply updates into a cache, from which other threads read the current values. A GUI that refreshes a few times per second, rather than rendering every update, is the common case, and it markedly reduces load.
+
+**Publishing and the session thread.** The JMS specification does not permit an application to asynchronously publish and subscribe on the same session. MetaFluent relaxes this: you may publish from a thread other than the JMS session thread even while subscribing asynchronously.
+
+**GUI toolkits.** UI toolkits require that widgets be updated only on their own thread, so do not update the UI directly from the message callback. Marshal the update onto the UI thread - `SwingUtilities.invokeLater(...)` in Java Swing, or the delegate / `Control.Invoke(...)` mechanism in .NET Forms (a producer-consumer hand-off from the listener to the UI thread).
+
+---
+
 ## Entitlements
 
 An application can query the entitlements system on its own - checking whether an identity is permitted to access a unit of content, without subscribing to the content itself. This is done through a separate JMS context with its own topic conventions. See [[Entitlements Context|Entitlements-Context]].
