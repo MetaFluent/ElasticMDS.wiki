@@ -1,6 +1,6 @@
 # Deployment: Basics
 
-The [[Quick Start|Quick-Start]] brought a whole system up with a couple of copy-paste commands. This page explains what was actually underneath that - what an Elastic MDS deployment is made of, and how you bring one up deliberately and configure it for your own environment.
+The [[Quick Start|Quick-Start]] brought a whole system up with a couple of copy-paste commands. This page explains what was actually underneath that - what an Elastic MDS deployment is made of, and how you build and configure one for your own environment.
 
 **Audience:** operators standing up a deployment (and architects who want the model). This page covers the deployment model and how you bring up and operate a deployment; production-shaped topologies, networking modes, and scaling are covered in [[Deployment: Advanced|Deployment-Advanced]].
 
@@ -12,9 +12,9 @@ Three key concepts:
 
 - **Base images.** MetaFluent assembles various combinations of software features into container images and publishes them to the GitHub Container Registry (`ghcr.io`). A base image is **stock and unconfigured** - it contains the software but knows nothing about *your* deployment: your hosts, your data sources, your tuning. It is not meant to be run as-is.
 - **Deployment projects.** A deployment project (`deploy-mf-*`) is a Git repository you clone. It holds a **default configuration** for a base image, along with the scripts to operate it; you adapt that configuration for your needs. **This is the unit you operate** - the deployment project is how a stock base image becomes a configured, runnable service.
-- **Compositions.** A composition describes how a set of services is wired together and brought up as a running system. The `docker-compositions/consolidated` recipe the Quick Start used is a **Docker Compose** composition; the same idea is expressed for **Kubernetes** in an enterprise-grade deployment. Compositions are a convenience for running several services together - for production-grade and Kubernetes topologies, see [[Deployment: Advanced|Deployment-Advanced]].
+- **Compositions.** A composition describes how a set of services is wired together and brought up as a running system. The `docker-compositions/consolidated` recipe the Quick Start used is a **Docker Compose** composition; the same idea is expressed for **Kubernetes** in an enterprise-grade deployment. Compositions are a convenience for running several services together.
 
-Which base images - and therefore which deployment projects - you need depends on the **topology** you are building, and a topology is shaped by a few key decisions: whether it needs to **scale**, whether it uses **host networking**, and **how resilient** it must be and at **what granularity**. Those decisions, and the topologies that follow from them, are the subject of [[Deployment: Advanced|Deployment-Advanced]]; this page works with a single deployment project.
+Which base images - and therefore which deployment projects - you need depends on the **topology** you are building, and a topology is shaped by a few key decisions: whether it needs to **scale**, whether it uses **host networking**, and **how resilient** it must be and at **what granularity**. Those decisions, and the production-grade (including Kubernetes) topologies that follow from them, are the subject of [[Deployment: Advanced|Deployment-Advanced]].
 
 ---
 
@@ -81,7 +81,7 @@ Either way, the point is that the convention name - not `localhost`, not a raw I
 
 ---
 
-## Baking a self-contained image
+## Building a self-contained image
 
 Running the stock image with your deployment configuration mounted as a volume is one way to operate. The deployment project also provides tools to build your own, fully configured and self-contained image. We call this **baking** a configuration.
 
@@ -115,7 +115,7 @@ Any standard OCI container registry works. Common choices:
 - **A cloud provider registry** - AWS Elastic Container Registry (ECR), Azure Container Registry (ACR), or Google Artifact Registry - if you already run in that cloud.
 - **A self-hosted registry** - such as Harbor or the CNCF `distribution` registry - for a fully on-premises, air-gapped setup.
 
-The pattern is the same in every case: authenticate Docker to your registry, `docker tag` and `docker push` the image (baked, or a mirrored base) to it, and point `deployment.properties` at your registry. We will expand this section with worked, per-vendor steps.
+The pattern is the same in every case: authenticate Docker to your registry, then `docker tag` and `docker push` the image - one you built, or a mirror of a stock base - into it. Each service is launched from an image reference in the deployment project's `scripts/start`; a supported option to point that at your own registry is planned. We will expand this section with worked, per-vendor steps.
 
 ---
 
