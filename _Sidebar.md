@@ -28,6 +28,7 @@
 **Developing Applications**
 - [[JMS|Develop-JMS]]
 - [[JDBC|Develop-JDBC]]
+- [[Dynamic Data Conventions|Dynamic-Data-Conventions]]
 
 **Reference**
 - [[REST API|REST-API]]

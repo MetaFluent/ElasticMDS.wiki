@@ -1,6 +1,6 @@
 # JMS Application Development
 
-This guide shows how to build a JMS application that subscribes to content from Elastic MDS. Elastic MDS is a JMS provider: you use the standard `javax.jms` API, and the MetaFluent provider supplies the connection factory, connection, session, and subscriptions.
+This guide shows how to build a JMS application that subscribes to content from Elastic MDS. Elastic MDS is a JMS provider: you use the standard JMS API - either the `javax.jms` or the `jakarta.jms` namespace is supported - and the MetaFluent provider supplies the connection factory, connection, session, and subscriptions.
 
 **Audience:** Java developers (the same model applies to the .NET and C bindings). No prior MetaFluent knowledge assumed.
 
@@ -10,16 +10,18 @@ Applications written for MetaFluent v5 run unchanged - see [Compatibility with v
 
 ## The SDK
 
-The provider and the example applications ship in the **MetaFluent JMS SDK** (`jms-sdk`). Clone the `stable` branch:
+The provider and the example applications ship in the **MetaFluent JMS SDK** (`jms-sdk`). The default clone gives the latest release:
 
 ```
-git clone --depth 1 -b stable git@github.com:MetaFluent/jms-sdk.git
+git clone --depth 1 git@github.com:MetaFluent/jms-sdk.git
 ```
 
-It contains:
+To use a specific release, clone its tag instead - for example `-b RELEASE-v6.0.0`. Release tagging conventions are described in [[Release Notes & Compatibility|Release-Notes]].
 
-- `lib/metafluent.jms.jar` - the JMS provider. Add this one jar to your classpath to build against Elastic MDS. (It includes the `javax.jms` and `jakarta.jms` interfaces, so you do not need a separate JMS API jar.)
-- `examples/src/...` - the source for the example applications, including `SimpleSubscriber`.
+The SDK contains:
+
+- `lib/metafluent.jms.jar` - the JMS provider. Add this one jar to your classpath to build against Elastic MDS. It includes both the `javax.jms` and `jakarta.jms` interfaces, so you do not need a separate JMS API jar and can develop against either namespace.
+- `examples/src/...` - the source for the example applications, including `SimpleSubscriber`. A `jakarta.jms` version of `SimpleSubscriber` is also provided.
 - `bin/*.jar` - the examples prebuilt, so you can run them without building.
 
 ---
@@ -34,13 +36,15 @@ It contains:
 4. For each topic, create a `Topic` and a `TopicSubscriber`, and register a `MessageListener`.
 5. Start the connection.
 
-Run the prebuilt subscriber against a running deployment (the [[Quick Start|Quick-Start]] brings one up), subscribing to one instrument:
+Run the prebuilt subscriber against a running deployment, subscribing to one instrument:
 
 ```
 java -cp "bin/SimpleSubscriberApplication.jar:lib/*" \
      com.metafluent.examples.simplesub.SimpleSubscriber \
-     -connect localhost:8900 -context com.metafluent.jms_context.mds RDF.VOD.L
+     -connect mf-session:8900 -context com.metafluent.jms_context.mds RDF.VOD.L
 ```
+
+`mf-session` is the conventional name for the session server your application connects to. Map it to your deployment's session host - the same way the [[Quick Start|Quick-Start]] maps `mf-api-gateway` - or use the `host:port` your operator gives you. (On the single-host Quick Start the session server runs on your own machine, so `localhost:8900` works there.)
 
 The subscriber prints an `Image:` line (the initial field values) followed by `UPDATE:` lines as the values change. Read `SimpleSubscriber.java` for the full, commented source.
 
@@ -48,11 +52,9 @@ The subscriber prints an `Image:` line (the initial field values) followed by `U
 
 ## Addressing content: contexts and topic names
 
-An application names the content it wants with a JMS **topic**. How a topic name is interpreted is decided by the **context** the application selects - the value passed as `-context` (or set as the `com.metafluent.jms.client.Properties.ContextName` system property). The context you choose selects the topic-naming convention.
+An application names the content it wants with a JMS **topic**. How a topic name is interpreted is decided by the **context** the application selects - the value passed as `-context` (or set as the `com.metafluent.jms.client.Properties.ContextName` system property). There are two contexts.
 
-There are two conventions.
-
-### The v5 convention (default, compatible)
+### The v5 context (default, compatible)
 
 Pass `com.metafluent.jms_context.mds` (or leave the context unset - the provider's built-in default is `com.metafluent.jms_context.mds-2`). Topic names use the v5 `feed.symbol` form, and the `Quotes` schema is implied:
 
@@ -63,27 +65,34 @@ Pass `com.metafluent.jms_context.mds` (or leave the context unset - the provider
 
 This is exactly the v5 grammar. Existing applications keep working with no change.
 
-### The MarketData convention (explicit, generic)
+### The MarketData context (explicit, generic)
 
-Pass `MarketData-6.0.0`. Topic names are schema-qualified - you name the schema explicitly - in exchange for the full generic addressing model:
+Pass `MarketData-6.0.0`. Topic names are schema-qualified - you name the schema explicitly - in exchange for a more general addressing model.
+
+Two capabilities are worth calling out. First, you can subscribe to a whole **table or view** by name - for example a saved portfolio view - and receive every row it contains, rather than naming a single instrument. Second, a single subscription can name **several keys at once** (a multi-key, or multi-stream, subscription), so one topic delivers a set of instruments. Both appear in the examples below.
 
 | Topic | Resolves to |
 |-------|-------------|
-| `Quotes.RDF.VOD.L` | schema `Quotes`, table `RDF`, key `VOD.L` |
+| `Quotes.RDF.VOD.L` | schema `Quotes`, table `RDF`, key `VOD.L` (a single instrument) |
+| `Quotes.MyPortfolioView` | every row of the `MyPortfolioView` view (table-level subscription) |
+| `Quotes.RDF.?KEY_=VOD.L,BT.A,BARC.L` | one subscription over several keys (multi-stream) |
 | `Chains.RDF.0#.FTSE` | schema `Chains`, table `RDF`, chain `0#.FTSE` |
-| `Quotes.RDF.?KEY_=VOD.L,BT.A,BARC.L` | one subscription covering several keys (multi-stream) |
 
-Under this convention you can address arbitrary schemas, tables, and views - not only `Quotes` and `Chains` - and subscribe to several keys in one topic.
-
-> **Note.** The bare-feed shorthand (`RDF.VOD.L`, `chain.RDF.0#.FTSE`) is understood **only** under the v5 convention. Under `MarketData-6.0.0` you must write the schema-qualified form (`Quotes.RDF.VOD.L`); the bare form would be read as `schema.table.key` and would not name the same content.
+> **Note.** The bare-feed shorthand (`RDF.VOD.L`, `chain.RDF.0#.FTSE`) is understood **only** under the v5 context. Under `MarketData-6.0.0` you must write the schema-qualified form (`Quotes.RDF.VOD.L`); the bare form would be read as `schema.table.key` and would not name the same content.
 
 ---
 
 ## Selectors
 
-A subscription can carry a **selector** that controls what you receive - selecting or renaming fields, computing derived fields, and controlling update delivery (for example, conflating updates on a timer). The selector is passed when the subscriber is created (the `-selector` option in `SimpleSubscriber`, for example `-selector "BID, ASK"` to receive just those fields).
+A subscription can carry a **selector** that controls what you receive. With a selector, an application receives only the fields it needs, which reduces the bandwidth used and the CPU consumed on both the server and the client. The selector is passed when the subscriber is created (the `-selector` option in `SimpleSubscriber`) - for example `-selector "BID, ASK"` to receive just the bid and ask.
 
-Selectors work the same way under either context convention, so a v5 application on the `com.metafluent.jms_context.mds` context can use them without moving to the MarketData convention.
+A selector can do more than choose fields:
+
+- **Rename a field** with `AS` - `-selector "BID,ASK,TRDPRC_1 AS LAST"`.
+- **Compute a derived field** with an expression - `-selector "BID,ASK,ASK-BID AS SPREAD"`.
+- **Constrain the update stream** with a `WHERE` clause, so an update is delivered only when the condition holds - `-selector "BID,ASK,TRDPRC_1 WHERE TRDVOL_1 > 10000"`.
+
+Selectors work the same way under either context, so a v5 application on the `com.metafluent.jms_context.mds` context can use them without moving to the MarketData context.
 
 ---
 
@@ -95,7 +104,13 @@ Content is delivered as JMS `MapMessage`s. Each message carries a type, which th
 - **Update** - a subsequent change to one or more field values.
 - **Status** - a change in the state of the data stream: `OK`, `STALE` (the source may be disconnected), `CLOSED`, `DENIED` (not entitled), or `INVALID` (the request could not be satisfied).
 
-The `com.metafluent.jms.common.DynamicDataConventions` class defines the property names and type codes.
+Interpreting these messages correctly - the field and property conventions, the message-type and state codes, and how to read the field values - is covered in detail in [[Dynamic Data Conventions|Dynamic-Data-Conventions]]. The `com.metafluent.jms.common.DynamicDataConventions` class defines the property names and type codes used throughout.
+
+---
+
+## Entitlements
+
+Access to content is governed by entitlements. Elastic MDS makes no change to the entitlements model - an application's access is controlled exactly as it was in v5, including the separate entitlements context used for access-control. See [[Security & Entitlements|Security]].
 
 ---
 
@@ -103,15 +118,16 @@ The `com.metafluent.jms.common.DynamicDataConventions` class defines the propert
 
 Applications written for MetaFluent v5 run unchanged. Keep passing the `com.metafluent.jms_context.mds` context (or leave it unset) and the v5 `feed.symbol` topic grammar applies exactly as before. There is one parser, and the v5 grammar is a strict part of it - it does not drift.
 
-What v6 adds is available on your terms:
+What Elastic MDS (v6) adds is available on your terms:
 
 - **Selectors** work with the v5 context, so you can adopt them without changing anything else.
-- The **MarketData convention** is an explicit opt-in for schema-qualified, generic addressing (arbitrary schemas, tables, views, and multi-key subscriptions).
+- The **MarketData context** is an explicit opt-in for schema-qualified, generic addressing (arbitrary schemas, tables, views, and multi-key subscriptions).
 
 ---
 
 ## Where to go next
 
+- [[Dynamic Data Conventions|Dynamic-Data-Conventions]] - interpreting the data in the messages you receive.
 - [[Architecture: Basics|Architecture-Basics]] - the model behind the API.
 - [[Glossary]] - definitions of the terms used here.
 - [[JDBC Application Development|Develop-JDBC]] - query the same content over JDBC.
