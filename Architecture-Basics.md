@@ -12,7 +12,7 @@ Elastic MDS is built on the **StreamLens** integration framework.
 
 An enterprise holds data across many systems - market-data feeds, databases, files, message buses - each with its own access method, format, and update behaviour. An application that needs to combine that data, and to act on it as it changes, otherwise has to integrate each source directly.
 
-Elastic MDS presents all of that content through a small set of standard interfaces - **JMS, JDBC, SQL, and REST** - regardless of where the content originates or whether it is real-time or static. An application works against one consistent representation of content, using interfaces it already knows.
+Elastic MDS presents all of that content through a small set of standard interfaces - **JMS, JDBC, and SQL** - regardless of where the content originates or whether it is real-time or static. An application works against one consistent representation of content, using interfaces it already knows.
 
 ---
 
@@ -22,7 +22,7 @@ Elastic MDS presents all of that content through a small set of standard interfa
 graph LR
   SRC[Data sources] --> ADP[Content adapters<br/>hosted in projectors]
   ADP --> DIST[Distribution]
-  DIST --> APP[Applications<br/>JMS / JDBC / SQL / REST]
+  DIST --> APP[Applications<br/>JMS / JDBC / SQL]
   GW[API gateway]
   GW -. monitor and control .- ADP
   GW -. monitor and control .- DIST
@@ -31,7 +31,7 @@ graph LR
 Reading from the data outward:
 
 - **Content adapters** connect to a data source, bring its content into the platform, and keep it current with the source.
-- **Projectors** are the deployable units that host content adapters. A deployment runs one or more projectors, each responsible for some set of content.
+- **Projectors** are the deployable units that host one or more content adapters. A deployment runs one or more projectors, each responsible for some set of content.
 - **Distribution** delivers content to applications over the wire, using the protocol appropriate to each application.
 - **Applications** connect through the standard client interfaces (JMS, JDBC, SQL, REST).
 - The **API gateway** provides a single REST surface for monitoring and controlling every component across the deployment - the surface used in the [[Quick Start|Quick-Start]] to confirm health.
@@ -43,29 +43,31 @@ Reading from the data outward:
 - **Content** - the data itself, whether real-time (continuously updating) or static. Content is organized as tables of fields; each unit of content is identified so that an application can request it and the platform can locate and deliver it.
 - **Content adapter** - the component that understands a particular kind of source (a market-data feed, a relational database, a set of files) and represents that source's data as platform content. Each source type has its own adapter; the rest of the system works against content uniformly, without regard to the source.
 - **Query** - how an application states what content it wants. Applications use familiar mechanisms - an SQL statement, a topic subscription - and do not need to know which adapter or host holds the data.
-- **Distribution** - how content reaches an application once it has been requested. Elastic MDS supports delivery by push (each change is sent as it happens) and by refresh (the application reads current values when it needs them), as well as REST snapshots. The distinctions are covered in [[Architecture: Advanced|Architecture-Advanced]].
+- **Distribution** - how content reaches an application once it has been requested. Elastic MDS supports delivery by push (each change is sent as it happens) and by refresh (the application reads current values when it needs them). The distinctions are covered in [[Architecture: Advanced|Architecture-Advanced]].
 - **Session** - an application's authenticated connection and the context under which it accesses content.
 - **API gateway** - the deployment's REST control surface, aggregating every component so that a single request can read state or statistics from across the system.
 
 ---
 
-## The shape of a request
+## How a request is handled
 
-When an application subscribes to content, the same path is followed each time:
+When an application requests content, the same path is followed each time:
 
 1. The application opens a **session** through a standard interface.
-2. It issues a **query** for the content it wants.
+2. It issues **one or more queries** for the content it wants.
 3. The platform interprets the request and, because ingestion is **interest-driven**, ensures the relevant content is being brought in by the appropriate adapter.
-4. The application receives an **initial image** - the current field values - followed by **updates** as the data changes.
+4. The application begins receiving the requested content and is kept current with it as the source changes. How updates reach the application - streamed as they happen, or read on demand - depends on the distribution model (see [[Architecture: Advanced|Architecture-Advanced]]).
 5. When no application is interested in a unit of content, the platform can release the resources holding it.
 
-The [[Quick Start|Quick-Start]] exercised this path directly: the sample subscriber opened a session, asked for one instrument, and received an image followed by updates.
+The [[Quick Start|Quick-Start]] exercised this path: the sample subscriber opened a session, asked for one instrument, and (over push) received an initial image followed by updates.
 
 ---
 
 ## Standard interfaces, existing skills
 
-The client interfaces are the industry standards - **JMS, JDBC, SQL, and REST**; the query language is a subset of **SQL-92**. A developer who knows those already knows how to work against Elastic MDS. Applications written for MetaFluent v5 run unchanged; see [[JMS Application Development|Develop-JMS]] for the one point of difference (topic-context syntax).
+Content is accessed through the industry standards - **JMS, JDBC, and SQL** (the query language is a subset of **SQL-92**). The deployment is monitored and controlled over a standard **REST** API. A developer who knows those already knows how to work against Elastic MDS.
+
+Applications written for MetaFluent v5 are fully compatible and run unchanged - they continue to use the existing `com.metafluent.jms_context.mds` context exactly as before. The new **MarketData** context unlocks additional features. See [[JMS Application Development|Develop-JMS]].
 
 ---
 

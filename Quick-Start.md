@@ -153,4 +153,4 @@ rm -rf logs/* data/*
 
 ## After the demo: running it for real
 
-This single-host setup is for evaluation - seeing Elastic MDS work and learning its shape. A real deployment does not change the model: the same services run across more than one machine, and the components that carry the most load can be given more capacity. That move can be made incrementally. **[[Deployment: Basics|Deployment-Basics]]** describes the options and their trade-offs.
+This single-host setup is for evaluation - seeing Elastic MDS work and learning how it fits together. A real deployment does not change the model: the same services run across more than one machine, and the components that carry the most load can be given more capacity. That move can be made incrementally. **[[Deployment: Basics|Deployment-Basics]]** describes the options and their trade-offs.
