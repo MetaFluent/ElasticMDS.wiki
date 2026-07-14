@@ -33,14 +33,14 @@ Reading from the data outward:
 - **Content adapters** connect to a data source, bring its content into the platform, and keep it current with the source.
 - **Projectors** are the deployable units that host one or more content adapters. A deployment runs one or more projectors, each responsible for some set of content.
 - **Distribution** delivers content to applications over the wire, using the protocol appropriate to each application.
-- **Applications** connect through the standard client interfaces (JMS, JDBC, SQL, REST).
+- **Applications** connect through industry-standard APIs (JMS, JDBC, and their non-Java equivalents) and rely on industry standards such as SQL. Monitoring applications use industry-standard REST.
 - The **API gateway** provides a single REST surface for monitoring and controlling every component across the deployment - the surface used in the [[Quick Start|Quick-Start]] to confirm health.
 
 ---
 
 ## Core concepts
 
-- **Content** - the data itself, whether real-time (continuously updating) or static. Content is organized as tables of fields; each unit of content is identified so that an application can request it and the platform can locate and deliver it.
+- **Content** - the data itself, whether real-time (continuously updating) or static. Content is represented as tables of fields; each unit of content is identified so that an application can request it and the platform can locate and deliver it.
 - **Content adapter** - the component that understands a particular kind of source (a market-data feed, a relational database, a set of files) and represents that source's data as platform content. Each source type has its own adapter; the rest of the system works against content uniformly, without regard to the source.
 - **Query** - how an application states what content it wants. Applications use familiar mechanisms - an SQL statement, a topic subscription - and do not need to know which adapter or host holds the data.
 - **Distribution** - how content reaches an application once it has been requested. Elastic MDS supports delivery by push (each change is sent as it happens) and by refresh (the application reads current values when it needs them). The distinctions are covered in [[Architecture: Advanced|Architecture-Advanced]].
