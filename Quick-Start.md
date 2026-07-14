@@ -85,17 +85,22 @@ The **first** run downloads the images from `ghcr.io`, so it takes a few minutes
 
 ## Step 5 - Confirm it is healthy
 
-Ask the gateway for the operational state of every component in the deployment:
+Ask the gateway for the state of every component in the deployment. The gateway lets you project just the fields you care about by listing them after the resource - here, each component's name, role, state, and a one-line status:
 
 ```
-curl -s http://mf-api-gateway:9090/api/application-state/v1/*
+curl -s http://mf-api-gateway:9090/api/application-state/v1/*/name,role,state,info
 ```
 
-You get back one entry per component, each reporting its operational state. A healthy system looks like this:
+A healthy system responds like this - one entry per component, every one `FULLY_OPERATIONAL`:
 
-> _(Placeholder - a real, abbreviated `application-state` response goes here so you can see exactly what "healthy" looks like: each constituent's name and its operational state. I would rather capture a genuine response than invent one - see the note accompanying this draft.)_
+```json
+[
+    { "name": "mf-mds-consolidated", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-eta-simulator",    "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" }
+]
+```
 
-The thing to look for is that every component reports a healthy operational state (such as `RUNNING`), including the `mf-eta-simulator`. If they do, your Elastic MDS is up.
+You are looking for `state: FULLY_OPERATIONAL` on every component, including the `mf-eta-simulator`. If you see that, your Elastic MDS is up. (Drop the `/name,role,state,info` suffix to see the full detail for each component - host, image, memory and CPU stats, and its state history.)
 
 > If the command returns nothing or connection-refused, give it another few seconds (the first startup does the most work), then retry. Persistent failures usually trace back to Step 1 (image access) - check the container logs with `docker compose logs`.
 
