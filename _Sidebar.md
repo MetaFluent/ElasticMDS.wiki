@@ -27,6 +27,7 @@
 
 **Developing Applications**
 - [[JMS|Develop-JMS]]
+- [[Worked Example: SimpleSubscriber|Example-SimpleSubscriber]]
 - [[JDBC|Develop-JDBC]]
 - [[Dynamic Data Conventions|Dynamic-Data-Conventions]]
 - [[Entitlements Context|Entitlements-Context]]

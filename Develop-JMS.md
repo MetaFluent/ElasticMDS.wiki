@@ -46,7 +46,7 @@ java -cp "bin/SimpleSubscriberApplication.jar:lib/*" \
 
 `mf-session` is the conventional name for the session server your application connects to. Map it to your deployment's session host - the same way the [[Quick Start|Quick-Start]] maps `mf-api-gateway` - or use the `host:port` your operator gives you. (On the single-host Quick Start the session server runs on your own machine, so `localhost:8900` works there.)
 
-The subscriber prints an `Image:` line (the initial field values) followed by `UPDATE:` lines as the values change. Read `SimpleSubscriber.java` for the full, commented source.
+The subscriber prints an `Image:` line (the initial field values) followed by `UPDATE:` lines as the values change. For a section-by-section walkthrough of the code, see [[Worked Example: SimpleSubscriber|Example-SimpleSubscriber]].
 
 ---
 
