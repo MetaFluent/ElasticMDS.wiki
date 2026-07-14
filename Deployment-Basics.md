@@ -2,19 +2,19 @@
 
 The [[Quick Start|Quick-Start]] brought a whole system up with a couple of copy-paste commands. This page explains what was actually underneath that - what an Elastic MDS deployment is made of, and how you bring one up deliberately and configure it for your own environment.
 
-**Audience:** operators standing up a deployment (and architects who want the model). This is the single-deployment, single-host picture; production-shaped topologies, networking modes, and scaling are covered in [[Deployment: Advanced|Deployment-Advanced]].
+**Audience:** operators standing up a deployment (and architects who want the model). This page covers the deployment model and how you bring up and operate a deployment; production-shaped topologies, networking modes, and scaling are covered in [[Deployment: Advanced|Deployment-Advanced]].
 
 ---
 
 ## What a deployment is made of
 
-Three things, and it is worth keeping them distinct:
+Three key concepts:
 
-- **Base images.** MetaFluent builds the software into container images and publishes them to the GitHub Container Registry (`ghcr.io`). A base image is **stock and unconfigured** - it contains the software but knows nothing about *your* deployment: your hosts, your data sources, your tuning. It is not meant to be run as-is.
-- **Deployment projects.** A deployment project (`deploy-mf-*`) is a Git repository you clone. It holds *your* configuration for a base image, plus the scripts to run it. **This is the unit you operate** - the deployment project is how a stock base image becomes a configured, runnable service.
-- **Compositions (optional).** A composition is a convenience recipe that brings several services up together on one host - the `docker-compositions/consolidated` recipe the Quick Start used is one. It is a wrapper for getting going quickly; it is not required, and it does not replace the deployment projects underneath it.
+- **Base images.** MetaFluent assembles various combinations of software features into container images and publishes them to the GitHub Container Registry (`ghcr.io`). A base image is **stock and unconfigured** - it contains the software but knows nothing about *your* deployment: your hosts, your data sources, your tuning. It is not meant to be run as-is.
+- **Deployment projects.** A deployment project (`deploy-mf-*`) is a Git repository you clone. It holds a **default configuration** for a base image, along with the scripts to operate it; you adapt that configuration for your needs. **This is the unit you operate** - the deployment project is how a stock base image becomes a configured, runnable service.
+- **Compositions.** A composition describes how a set of services is wired together and brought up as a running system. The `docker-compositions/consolidated` recipe the Quick Start used is a **Docker Compose** composition; the same idea is expressed for **Kubernetes** in an enterprise-grade deployment. Compositions are a convenience for running several services together - for production-grade and Kubernetes topologies, see [[Deployment: Advanced|Deployment-Advanced]].
 
-Which base images - and therefore which deployment projects - you need is governed by the **topology** you are building. The Quick Start's consolidated setup uses two: `deploy-mf-mds-consolidated` (the system) and `deploy-mf-eta-simulator` (the simulated data source). A production topology splits the work across more services and so uses more projects. Choosing a topology is the subject of [[Deployment: Advanced|Deployment-Advanced]]; here we work with a single project.
+Which base images - and therefore which deployment projects - you need depends on the **topology** you are building, and a topology is shaped by a few key decisions: whether it needs to **scale**, whether it uses **host networking**, and **how resilient** it must be and at **what granularity**. Those decisions, and the topologies that follow from them, are the subject of [[Deployment: Advanced|Deployment-Advanced]]; this page works with a single deployment project.
 
 ---
 
@@ -25,42 +25,42 @@ Clone a deployment project and you get a small, predictable layout:
 ```
 deploy-mf-<service>/
   deployment-config/
-    deployment.properties     <- the file you edit
+    deployment.properties     <- your primary configuration
+    resources/                <- configuration resources; add or adapt files here
     overrides/                <- generated; do not edit
-    resources/                <- generated; do not edit
   scripts/
     start                     <- run the configured service
     stop                      <- stop it
-    bake                      <- package config into a self-contained image
+    bake                      <- build a self-contained, configured image
     config-merge              <- reconcile your config with an upstream release
   README.md
 ```
 
-The one file you edit is **`deployment-config/deployment.properties`**. It holds the settings that make the stock image *your* deployment. Everything else under `deployment-config/` is generated by the build and is rewritten when you take an upstream update - so treat those as read-only.
+The file you edit most often is **`deployment-config/deployment.properties`** - the settings that make the stock image *your* deployment. You may also add or adapt files under **`resources/`**, for configuration resources your deployment needs. The `overrides/` directory is generated by the build - leave it alone; it is rewritten when you take an upstream update.
 
-> **A product goal: run stock where you can.** A base image ships with sensible defaults, and it is a deliberate goal that as much as possible you can run a deployment on stock configuration - editing `deployment.properties` only where your environment genuinely differs. What you need to change, and how the settings work, is the subject of [[Configuration: Basics|Configuration-Basics]]; this page is about the mechanics of running and packaging, not the configuration model itself.
+A base image ships with sensible defaults, and it is a deliberate goal that as much as possible you can run on **stock configuration** - adapting `deployment.properties` (and `resources/`) only where your environment genuinely differs. What the settings mean and how configuration works is the subject of [[Configuration: Basics|Configuration-Basics]]; this page is about operating and packaging a deployment, not the configuration model itself.
 
 ---
 
 ## Running a deployment
 
-The operator workflow is clone, configure, start:
+The operator workflow is clone, configure, start. For each deployment project your topology calls for:
 
 ```
-git clone git@github.com:MetaFluent/deploy-mf-mds-consolidated.git
-cd deploy-mf-mds-consolidated
+git clone git@github.com:MetaFluent/deploy-<service>.git
+cd deploy-<service>
 
-# Edit deployment-config/deployment.properties for your environment
+# Adapt deployment-config/ for your environment (deployment.properties, resources/)
 scripts/start
 ```
 
-`scripts/start` pulls the stock base image from `ghcr.io` (the first time) and runs it **with your configuration applied at start**. Nothing is baked; your config lives in the project and is layered onto the stock image each time the container starts. Stop it with:
+`scripts/start` pulls the stock base image from `ghcr.io` (the first time) and runs it with your deployment configuration **mounted into the container** at start; the image itself stays stock. Stop it with:
 
 ```
 scripts/stop
 ```
 
-That is the whole cycle for running the base image directly. Edit `deployment.properties`, `scripts/start` again, and your changes take effect. Do the same in each deployment project your topology calls for.
+Your configuration lives in the deployment project and is applied each time you start - edit it, `scripts/start` again, and your changes take effect. Repeat for each deployment project in your topology.
 
 ---
 
@@ -83,9 +83,9 @@ Either way, the point is that the convention name - not `localhost`, not a raw I
 
 ## Baking a self-contained image
 
-Running the stock image with runtime config is one option. The deployment project also gives you a second, optional one: **baking**.
+Running the stock image with your deployment configuration mounted as a volume is one way to operate. The deployment project also provides tools to build your own, fully configured and self-contained image. We call this **baking** a configuration.
 
-**Baking** produces a *derived* image - the stock base image with your configuration built into it - as a single, self-contained artifact. Instead of "stock image + a config project applied at start", you get one image that already *is* your configured service.
+Baking produces a *derived* image - the stock base image with your configuration built into it - as a single, self-contained artifact. Instead of a stock image plus a mounted configuration, you get one image that already *is* your configured service.
 
 ```
 scripts/bake --tag <your-tag>
@@ -95,7 +95,24 @@ scripts/bake --tag <your-tag>
 
 You would bake when you want an immutable, portable artifact - for example to promote one reviewed build unchanged through test and into production, or to run in an environment that should not fetch and configure at start time.
 
-> **A baked image is yours.** A baked image is **never** published back to MetaFluent's registry. It goes to a registry *you* control (see below). MetaFluent bakes-and-publishes images only for its own convenience - for instance, standing up demos on AWS - and that is a separate thing from how you package your own deployment.
+> **A baked image is yours.** It goes to a registry *you* control (see below). MetaFluent bakes-and-publishes images only for its own convenience - for instance, standing up demos on AWS - and that is separate from how you package your own deployment.
+
+---
+
+## Running without Docker
+
+You do not have to run Elastic MDS under Docker. Many operators - particularly in regulated environments - prefer a conventional, native install they package and control themselves. A base image is, after all, just a filesystem plus a startup script, and it can be run directly.
+
+The approach:
+
+1. **Extract the base image's contents** to a directory on the host.
+2. **Set the environment variables** the container would otherwise set.
+3. **Add your configuration** - the same `deployment-config/` you would use under Docker.
+4. **Run the image's own entrypoint script** - the same one Docker would invoke - to start the service.
+
+No Docker daemon is involved. From there you can wrap the whole thing - binaries, configuration, and a service definition - into an **RPM** (or a tarball plus a `systemd` unit) for a conventional install and launch across your estate.
+
+We will expand this section with a worked example, including the exact environment variables the image expects, the entrypoint to invoke, and a sample RPM spec.
 
 ---
 
@@ -115,15 +132,18 @@ The pattern is the same in every case: authenticate Docker to your registry, `do
 
 ## Staying current
 
-When MetaFluent releases a new version of a service, you take the update into your deployment project - but your edits to `deployment.properties` must survive it. Because that file is both shipped (so you start from a working baseline) and operator-edited (your local changes), a plain `git pull` can conflict. The project ships a tool for exactly this:
+Two things can change upstream, and they are separate:
+
+- **A new base image** - updated software. You pull the newer image; on its own this does not change anything else.
+- **An updated deployment project** - new or changed default configuration, resources, or scripts from upstream.
+
+A new base image does **not** necessarily imply a new deployment project - often you simply run a newer image against the same project. This section is about the second case: taking an updated **deployment project** into your clone while preserving your own edits, both `deployment.properties` and anything you added or changed under `resources/`. Because the project ships defaults that you have adapted, a straight merge can collide. The project includes `config-merge` for exactly this:
 
 ```
-git fetch
-scripts/config-merge --upgrade .
-git pull
+scripts/config-merge --upgrade . --upstream <release-ref>
 ```
 
-`scripts/config-merge --upgrade` performs a three-way merge of the incoming release against your edited `deployment.properties`, preserving your local settings while folding in new or changed upstream properties. Review what it proposes, then complete the `git pull`. If you bake, re-bake after upgrading.
+`config-merge --upgrade` fetches the upstream release and performs an interactive three-way merge into your project - preserving your edits while folding in new or changed upstream configuration, and refreshing the build-generated `scripts/`. It does the `git` fetch and applies the result for you; you review what it proposes. `--upstream` names the release to reconcile against. If you bake, re-bake afterwards.
 
 ---
 
