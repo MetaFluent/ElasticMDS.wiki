@@ -4,7 +4,7 @@ This guide takes you from nothing to a **running Elastic MDS system streaming si
 
 Elastic MDS is a set of cooperating services. This guide runs them together on one machine using Docker Compose, because that is the quickest way to get going - but the services are not tied to Compose, or to any one machine (more on that below).
 
-> **What this is - and what it isn't.** This Quick Start runs Elastic MDS on a single host and feeds it with a simulator that replays recorded market data. It is the fastest way to see the system working and to explore it hands-on - an **evaluation and learning setup**. It is not how you would run Elastic MDS for real: a production system spreads its work across machines and scales the parts that need it. There is no rush to get there - when you are ready, **[[Deployment: Basics|Deployment-Basics]]** walks you through the options.
+> **What this is - and what it isn't.** This Quick Start runs Elastic MDS on a single host and feeds it with a simulator that replays recorded market data. It is the fastest way to see the system working and to explore it hands-on - an **evaluation and learning setup**. It is not how you would run Elastic MDS for real: a production system spreads its work across machines and scales the parts that need it. **[[Deployment: Basics|Deployment-Basics]]** describes those options.
 
 **Audience:** anyone evaluating Elastic MDS. No prior MetaFluent knowledge assumed.
 
@@ -153,4 +153,4 @@ rm -rf logs/* data/*
 
 ## After the demo: running it for real
 
-This single-host setup is ideal for seeing Elastic MDS work and getting comfortable with it. When you move toward a real deployment, you do not have to change how you think about the system - the same services simply run across more than one machine, and the parts that carry the most load can be given more capacity. Elastic MDS is designed to grow with you, a step at a time; you are never forced to adopt the whole picture at once. **[[Deployment: Basics|Deployment-Basics]]** lays out the options and helps you choose the smallest one that fits.
+This single-host setup is for evaluation - seeing Elastic MDS work and learning its shape. A real deployment does not change the model: the same services run across more than one machine, and the components that carry the most load can be given more capacity. That move can be made incrementally. **[[Deployment: Basics|Deployment-Basics]]** describes the options and their trade-offs.
