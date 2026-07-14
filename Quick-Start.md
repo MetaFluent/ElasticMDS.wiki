@@ -1,8 +1,10 @@
 # Quick Start
 
-This guide takes you from nothing to a **running Elastic MDS system with live, streaming data**, on a single machine, in about 20 minutes. You will bring the whole system up with one command, confirm it is healthy, and watch a simulated market-data feed stream to a subscribing client.
+This guide takes you from nothing to a **running Elastic MDS system streaming simulated market data**, on a single machine, in about 20 minutes. You will start the system, confirm it is healthy, and watch a stream of simulated data arrive at a subscribing client.
 
-> **What this is - and what it isn't.** This Quick Start runs the entire system as a *single container* on one host, driven by Docker Compose and fed by a built-in simulator. That is the fastest way to see Elastic MDS working and to explore it hands-on. It is an **evaluation and learning setup, not a production deployment** - real deployments run each service separately, across hosts, with resilience and scaling. When you are ready for that, see **[[Deployment: Basics|Deployment-Basics]]**. There is a short note on why Compose is not a production answer at the [end of this page](#why-this-isnt-how-you-run-it-in-production).
+Elastic MDS is a set of cooperating services. This guide runs them together on one machine using Docker Compose, because that is the quickest way to get going - but the services are not tied to Compose, or to any one machine (more on that below).
+
+> **What this is - and what it isn't.** This Quick Start runs Elastic MDS on a single host and feeds it with a simulator that replays recorded market data. It is the fastest way to see the system working and to explore it hands-on - an **evaluation and learning setup**. It is not how you would run Elastic MDS for real: a production system spreads its work across machines and scales the parts that need it. There is no rush to get there - when you are ready, **[[Deployment: Basics|Deployment-Basics]]** walks you through the options gently.
 
 **Audience:** anyone evaluating Elastic MDS. No prior MetaFluent knowledge assumed.
 
@@ -36,33 +38,35 @@ You should see `Login Succeeded`.
 
 ---
 
-## Step 2 - Get the deployment recipe
+## Step 2 - Set up the gateway hostname
 
-The deployment recipes live in the `docker-compositions` repository. Clone it and move into the `consolidated` recipe:
+Everything you do with a running Elastic MDS system - checking health, reading statistics, controlling it - goes through its **API gateway**. Across the documentation, and in real deployments, the gateway is addressed by a stable convention name: **`mf-api-gateway`**. Map that name to your own machine now, before you start anything, so the same commands work here and everywhere else:
+
+```
+echo "127.0.0.1 mf-api-gateway" | sudo tee -a /etc/hosts
+```
+
+**Why this matters.** Using the convention name (rather than `localhost`) means every gateway command in this guide, in the rest of the docs, and the built-in tools such as `sim-ctl` - which is hardwired to `mf-api-gateway:9090` - all work unchanged, here and when you later move to a multi-container or production deployment. It is a small step that keeps your commands portable.
+
+**If you skip it.** You can substitute `localhost` for `mf-api-gateway` in the commands below and the basic checks still work - but tools hardwired to the convention name will not, until you add the mapping. Do it now and you will not have to think about it again.
+
+---
+
+## Step 3 - Get the system
+
+Clone the deployment recipes and enter the `consolidated` one:
 
 ```
 git clone git@github.com:MetaFluent/docker-compositions.git
 cd docker-compositions/consolidated
 ```
 
-The `consolidated` recipe is a `docker-compose.yml` that defines **two services**:
+The `consolidated` recipe is a `docker-compose.yml` that runs **two containers**:
 
 - **`mf-mds-consolidated`** - the entire Elastic MDS system in one container: the API gateway, the session / pub-sub / SQL query servers, the push and refresh distribution servers, and a market-data projector. This one container *is* your Elastic MDS.
-- **`mf-eta-simulator`** - a market-data simulator that replays recorded data (equities, indices) as a live feed, so you have something to look at without connecting a real data source.
+- **`mf-eta-simulator`** - a separate simulator that replays recorded market data (equities, indices) as a stream, so you have something to look at without connecting a real data source.
 
----
-
-## Step 3 - Set up the gateway hostname
-
-Everything you do with a running Elastic MDS system - checking health, reading statistics, controlling it - goes through its **API gateway**. Across the documentation, and in real deployments, the gateway is addressed by a stable convention name: **`mf-api-gateway`**. Map that name to your own machine so the same commands work here and everywhere else:
-
-```
-echo "127.0.0.1 mf-api-gateway" | sudo tee -a /etc/hosts
-```
-
-**Why this matters.** Using the convention name (rather than `localhost`) means every gateway command in this guide, in the rest of the docs, and the built-in tools such as `sim-ctl` - which is hardwired to `mf-api-gateway:9090` - all work unchanged, here and when you later move to a multi-container or production deployment. It is a small step that pays off immediately and keeps your commands portable.
-
-**If you skip it.** You can substitute `localhost` for `mf-api-gateway` in the commands below and the basic checks still work - but tools hardwired to the convention name will not, until you add the mapping. We recommend doing it now.
+> **Would rather not use Compose?** Compose is just a convenience for running the two pieces together. You can instead run each from its own deployment project - clone `deploy-mf-mds-consolidated` and `deploy-mf-eta-simulator` and start each with its provided `scripts/start` (and stop it with `scripts/stop`). Either route gives you the same running system, and in a real deployment the pieces need not share a host at all. This guide uses Compose purely for brevity.
 
 ---
 
@@ -87,26 +91,31 @@ Ask the gateway for the operational state of every component in the deployment:
 curl -s http://mf-api-gateway:9090/api/application-state/v1/*
 ```
 
-Each constituent should report an operational state such as `RUNNING` / `ACTIVE`. You will see the consolidated system's components and the `mf-eta-simulator` alongside them. If everything is running, your Elastic MDS is up.
+You get back one entry per component, each reporting its operational state. A healthy system looks like this:
+
+> _(Placeholder - a real, abbreviated `application-state` response goes here so you can see exactly what "healthy" looks like: each constituent's name and its operational state. I would rather capture a genuine response than invent one - see the note accompanying this draft.)_
+
+The thing to look for is that every component reports a healthy operational state (such as `RUNNING`), including the `mf-eta-simulator`. If they do, your Elastic MDS is up.
 
 > If the command returns nothing or connection-refused, give it another few seconds (the first startup does the most work), then retry. Persistent failures usually trace back to Step 1 (image access) - check the container logs with `docker compose logs`.
 
 ---
 
-## Step 6 - Watch live data
+## Step 6 - Watch the data
 
-Elastic MDS is **interest-driven**: a data source produces content only when an application actually subscribes to it. So to see the feed, you start a subscriber and ask for an instrument.
-
-Run the sample subscriber and subscribe to a single instrument - here, Vodafone on the simulated `RDF` service:
+The sample applications - with full source and build instructions - live in the **MetaFluent JMS SDK**, a repository you clone directly. Clone it and build the samples following its README, then run the sample subscriber, asking for a single instrument - here, Vodafone on the simulated `RDF` service:
 
 ```
+git clone git@github.com:MetaFluent/<jms-sdk-repo>.git
+cd <jms-sdk-repo>
+# build per the SDK README, then:
 java -cp client.jar:libs/* com.metafluent.examples.simplesub.SimpleSubscriber \
      -connect localhost:8900 \
      -context com.metafluent.jms_context.mds \
      RDF.VOD.L
 ```
 
-You will first see an **image** - a full snapshot of the instrument's current field values - followed by a stream of **updates** as the simulator changes those values. The default rate is deliberately modest and human-readable: this is a "does it work?" check, not a load test. (Elastic MDS can drive enormous update rates; that belongs in a performance exercise, not here - and a console client printing every update would not keep up.)
+You will see an **image** first - a full snapshot of the instrument's current field values - followed by a steady stream of **updates** as the simulated data changes.
 
 Press `Ctrl+C` to stop the subscriber. To learn the subscription model properly - topics, contexts, message types, and how your existing JMS code carries over - see **[[JMS Application Development|Develop-JMS]]**.
 
@@ -132,11 +141,11 @@ rm -rf logs/* data/*
 
 - **[[Architecture: Basics|Architecture-Basics]]** - the mental model: what just happened, and the handful of concepts everything builds on.
 - **[[JMS Application Development|Develop-JMS]]** - write your own subscribing or publishing application. If you have MetaFluent v5 code, start here - it still works.
-- **[[Deployment: Basics|Deployment-Basics]]** - real deployment topologies, and how they differ from this single-host demo.
+- **[[Deployment: Basics|Deployment-Basics]]** - how a real deployment differs from this single-host demo, and how to get there at your own pace.
 - **[[Operations: Monitoring & Diagnostics|Operations-Monitoring]]** - seeing what a running system is doing.
 
 ---
 
-## Why this isn't how you run it in production
+## After the demo: running it for real
 
-Running the whole system as one container with Docker Compose is perfect for *seeing it work* and understanding the pieces - but it is a convenience, not an architecture. A real deployment separates the services (so each can be sized, placed, and secured independently), runs redundant instances for resilience, and scales elastically under load - which is what container orchestration (Kubernetes) is for. Compose on one host gives you none of those properties. It is an on-ramp, not a destination. See **[[Deployment: Basics|Deployment-Basics]]** for the real options and the trade-offs between them.
+This single-host setup is ideal for seeing Elastic MDS work and getting comfortable with it. When you move toward a real deployment, you do not have to change how you think about the system - the same services simply run across more than one machine, and the parts that carry the most load can be given more capacity. Elastic MDS is designed to grow with you, a step at a time; you are never forced to adopt the whole picture at once. **[[Deployment: Basics|Deployment-Basics]]** lays out the options and helps you choose the smallest one that fits.
