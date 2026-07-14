@@ -101,18 +101,7 @@ You would bake when you want an immutable, portable artifact - for example to pr
 
 ## Running without Docker
 
-You do not have to run Elastic MDS under Docker. Many operators - particularly in regulated environments - prefer a conventional, native install they package and control themselves. A base image is, after all, just a filesystem plus a startup script, and it can be run directly.
-
-The approach:
-
-1. **Extract the base image's contents** to a directory on the host.
-2. **Set the environment variables** the container would otherwise set.
-3. **Add your configuration** - the same `deployment-config/` you would use under Docker.
-4. **Run the image's own entrypoint script** - the same one Docker would invoke - to start the service.
-
-No Docker daemon is involved. From there you can wrap the whole thing - binaries, configuration, and a service definition - into an **RPM** (or a tarball plus a `systemd` unit) for a conventional install and launch across your estate.
-
-We will expand this section with a worked example, including the exact environment variables the image expects, the entrypoint to invoke, and a sample RPM spec.
+You are not required to run Elastic MDS under Docker. A base image is just a filesystem plus a startup script, so it can be installed and run as a conventional, native application - and packaged (for example as an RPM) for a Docker-free environment. If that is how your organisation operates, see **[[Deployment: Without Docker|Deployment-Without-Docker]]**.
 
 ---
 

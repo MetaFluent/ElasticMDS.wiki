@@ -18,6 +18,7 @@
 
 **Deployment**
 - [[Basics|Deployment-Basics]]
+- [[Without Docker|Deployment-Without-Docker]]
 - [[Advanced|Deployment-Advanced]]
 
 **Operations**
