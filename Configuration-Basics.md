@@ -61,9 +61,30 @@ There are two ways to see exactly what a running system is configured with.
 
 Each entry shows the component, the property, its default, and the value in effect. The modified report is the quick answer to "what has this deployment actually changed?"
 
-**From a running system, over the gateway.** The same information is available live from a running system through the gateway's `config` API, which can report the full configuration - or just the non-default settings - for one component or all of them. This is the basis of the [[Configuration Reference|Configuration-Reference]], which covers the exact calls and how to turn a report into a version-accurate reference for your release.
+**From a running system, over the gateway.** The same information is available live through the gateway's `config` API. Ask for just the non-default settings - the "what has this deployment changed?" view - across all components:
 
-> **To be completed.** A real report excerpt and the exact live gateway call will be added here after review against a running system.
+```
+curl -s "http://mf-api-gateway:9090/api/config/v1/*/allModifiedProperties?bundleName=.*"
+```
+
+The response lists each component and the properties it has changed, showing both the default and the value in effect (one entry per component):
+
+```json
+{
+  "bundleName": "com.metafluent.blueprint.core.utilities",
+  "bundleVersion": "6.8.0",
+  "properties": [
+    { "name": "restServer.standAlone",
+      "default": "false",
+      "actual": "true" },
+    { "name": "centralizedLogging.gatewayHost",
+      "default": "$(METAFLUENT_API_GATEWAY_HOST:mf-api-gateway)",
+      "actual": "mf-api-gateway" }
+  ]
+}
+```
+
+Use `fullProperties` in place of `allModifiedProperties` for every setting in effect, not just the changed ones. The exact calls, and how to turn a report into a version-accurate reference for your release, are covered in [[Configuration Reference|Configuration-Reference]].
 
 ---
 
