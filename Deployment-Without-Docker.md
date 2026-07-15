@@ -35,7 +35,7 @@ One variable is essential; two more are worth setting; the rest have working def
 
 - **`METAFLUENT`** - the install directory (the tree above). This is the anchor for everything else. If you launch from inside the install directory it defaults to the current directory, but set it explicitly for a service install.
 - **`METAFLUENT_IMAGE`** and **`METAFLUENT_IMAGE_VERSION`** - the image name and its version. Not required to run, but worth setting: they identify this instance in logs and reports.
-- **Deployment variables** - whatever your `deployment.properties` refers to with `$(NAME)` (for example `METAFLUENT_API_GATEWAY_HOST`, `METAFLUENT_PUBLIC_HOST`). These are exactly the values Docker would have passed in; set the same ones here. See [[Configuration: Basics|Configuration-Basics]].
+- **Deployment variables** - whatever your `deployment.properties` refers to with `$(NAME)` (for example `METAFLUENT_API_GATEWAY_HOST` and `METAFLUENT_API_GATEWAY_PORT`). These are exactly the values Docker would have passed in; set the same ones here. See [[Configuration: Basics|Configuration-Basics]].
 
 The configuration anchors - where the software looks for defaults, overrides, resources, logs, and data - all default to the corresponding directories under `METAFLUENT`, so you normally do not set them. Your configuration itself is identical to the Docker path: the same `config/deployment-config/` (`deployment.properties`, `resources/`).
 
