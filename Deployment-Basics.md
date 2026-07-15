@@ -95,7 +95,7 @@ scripts/bake --tag <your-tag>
 
 You would bake when you want an immutable, portable artifact - for example to promote one reviewed build unchanged through test and into production, or to run in an environment that should not fetch and configure at start time.
 
-> **A baked image is yours.** It goes to a registry *you* control (see below). MetaFluent bakes-and-publishes images only for its own convenience - for instance, standing up demos on AWS - and that is separate from how you package your own deployment.
+> **A baked image is yours.** It goes to a registry *you* control (see below).
 
 ---
 
