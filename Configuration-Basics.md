@@ -38,7 +38,14 @@ Changes take effect when the service starts, so after editing you restart it - `
 
 Change the value on the last line and restart, and it takes effect.
 
-**Modes.** Some choices are made by selecting a **mode** rather than setting individual values. The file lists the modes available for this image - for example, whether client authentication uses DACS or none - with the default marked. You switch by changing the named selection.
+**Modes.** Some choices are made by selecting a **mode** rather than setting individual values. The file lists the modes available for this image, with the default marked. For example, a session server offers a choice of how it authenticates clients:
+
+```
+session-authn/none.properties   (*) no authentication - any client is accepted
+session-authn/dacs.properties       clients are authenticated against your DACS daemon
+```
+
+The default is marked `(*)`. To authenticate against DACS instead, replace the current mode file with `session-authn/dacs.properties`, then restart.
 
 Some values are written as `$(NAME)` or `$(NAME:default)`. These read from an environment variable (with an optional fallback), so the same `deployment.properties` can be driven by the environment it runs in - useful when the same configuration is used across several hosts.
 
@@ -46,7 +53,7 @@ Some values are written as `$(NAME)` or `$(NAME:default)`. These read from an en
 
 ## There is more than what you see
 
-`deployment.properties` surfaces the settings you are most likely to need - deliberately, so the file stays readable. A running system has many more settings than appear there; every one of them has a default, which is why the file can stay short. When you need to see the complete picture - every setting actually in effect, not just the ones you changed - use the reports below.
+`deployment.properties` contains the settings you are most likely to need, so the file stays readable. A running system has many more settings than appear there; each of them has a default, which is why the file can stay short. When you need to see the complete picture - every setting actually in effect, not just the ones you changed - use the reports below.
 
 ---
 
