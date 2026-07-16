@@ -48,20 +48,32 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/constituents/<nam
 
 ---
 
-## Cluster: an expected component is missing or standby does not take over
+## Cluster and redundancy
 
-**Confirm:** the catalog lists every registered service; application-state lists every container and its role.
+Redundant deployments run each protected service (session, pub/sub, SQL, orchestration) as an active/standby pair. **Before treating a standby as a problem, know what a healthy one looks like** - a hot standby is deliberately held short of fully operational.
+
+**List the roles directly.** The predicate form gives you exactly the standbys, with their state and reason, in one call:
 
 ```
-curl -s "http://mf-api-gateway:9090/api/gateway/v1/apis/*/properties/name"
-curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,role,state"
+curl -s "http://mf-api-gateway:9090/api/application-state/v1/role=STANDBY/name,role,state,info"
+curl -s "http://mf-api-gateway:9090/api/application-state/v1/role=ACTIVE/name,role"
 ```
+
+A **healthy** standby looks like this - `STANDBY`, `RESOURCE_COMPLETE`, "awaiting activation":
+
+```json
+[ { "name": "mf-session", "role": "STANDBY", "state": "RESOURCE_COMPLETE",
+    "info": "PacketProtocolServer [protocol=SessionProtocol](self) -> RESOURCE_COMPLETE: Ready; awaiting activation" } ]
+```
+
+Redundant services appear as a same-named pair - one `ACTIVE`, one `STANDBY` - that share the `name` and are told apart by `system.summary.systemID`. (Note the projection quirk: a *lone* dotted token after a predicate returns `[]`; use the CSV form `.../role=STANDBY/name,system.summary.systemID`.)
 
 | Symptom | Likely cause | Remedy |
 |---------|--------------|--------|
-| A component you expect is absent from the state list / catalog | Its container did not start, or cannot reach the gateway | Confirm the container is running ([[Deployment: Basics|Deployment-Basics]]); check gateway reachability (below) |
-| No component shows `role` `ACTIVE` for a service that should have one | The active/standby members cannot see each other, so none has taken the active role | Check that the members are up and can reach one another; see active/standby in [[Architecture: Advanced|Architecture-Advanced]] |
-| A standby did not promote after the active failed | The standby was not `RESOURCE_COMPLETE`/ready, or could not confirm the active was gone | Confirm the standby's state; read its history for the reason |
+| A standby sits at `RESOURCE_COMPLETE` and never reaches `FULLY_OPERATIONAL` | **Normal** - a hot standby is held at `RESOURCE_COMPLETE`, awaiting activation | No action; it is ready and will take over if the active fails |
+| A component you expect is absent from the state list or the catalog | Its container did not start, or cannot reach the gateway | Confirm the container is running ([[Deployment: Basics|Deployment-Basics]]); check gateway reachability (see the FAQ) |
+| No instance shows `role` `ACTIVE` for a service that should have one | The active/standby members cannot see each other, so none has claimed the active role | Confirm the members are up and can reach one another over the control network; see active/standby in [[Architecture: Advanced|Architecture-Advanced]] |
+| A standby did not promote after its active failed | The standby was not ready (`RESOURCE_COMPLETE`), or could not confirm the active was gone | Read the standby's state and history for the reason |
 
 ---
 

@@ -8,13 +8,18 @@ When something looks wrong, the API gateway answers three questions fast: **is t
 
 ## Is the system healthy?
 
-Ask every component for its state:
+Ask every component for its role and state:
 
 ```
 curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,role,state,info"
 ```
 
-Healthy is every component `FULLY_OPERATIONAL`:
+What "healthy" means depends on the component's **role**:
+
+- An **`ACTIVE`** component - or one with no active/standby role, shown as `n/a` - should be `FULLY_OPERATIONAL`.
+- A **`STANDBY`** component is healthy at **`RESOURCE_COMPLETE`**: it is hot and ready, deliberately holding back from serving until it is promoted. A standby is *not* `FULLY_OPERATIONAL`, and that is correct (see [[Architecture: Advanced#high-availability-activestandby|active/standby]]).
+
+In a non-redundant deployment, every component is `ACTIVE` and `FULLY_OPERATIONAL`:
 
 ```json
 [
@@ -23,7 +28,16 @@ Healthy is every component `FULLY_OPERATIONAL`:
 ]
 ```
 
-Anything other than `FULLY_OPERATIONAL` on a container is your signal to drill in.
+A redundant deployment adds a `STANDBY` for each protected service, sitting at `RESOURCE_COMPLETE`:
+
+```json
+[
+    { "name": "mf-session", "role": "ACTIVE",  "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-session", "role": "STANDBY", "state": "RESOURCE_COMPLETE", "info": "PacketProtocolServer [protocol=SessionProtocol](self) -> RESOURCE_COMPLETE: Ready; awaiting activation" }
+]
+```
+
+So healthy is: every `ACTIVE`/`n/a` component `FULLY_OPERATIONAL`, and every `STANDBY` at `RESOURCE_COMPLETE`. Anything else is your signal to drill in.
 
 ---
 
