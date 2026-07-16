@@ -8,6 +8,26 @@ This is the page to reach for when something is wrong. It is organized the way y
 
 ---
 
+## Start here - what kind of trouble?
+
+Jump to the closest match. If nothing quite fits, work the [standard diagnostic procedure](#standard-diagnostic-procedure) below.
+
+**Startup and availability** - something will not come up
+- [A component does not become operational](#startup-a-component-does-not-become-operational)
+- [Cluster / standby questions](#cluster-and-redundancy)
+
+**User (client) trouble** - an application cannot connect, or is not getting what it asked for
+- [A client cannot connect](#connection-a-client-application-cannot-connect)
+- [A client gets nothing, only status, or stale data](#client-data-a-client-gets-nothing-only-status-or-stale-data)
+
+**Data trouble** - the content itself is missing, stale, or wrong
+- [A source feed dropped, or a metadata mismatch](#source-data-an-adapter-cannot-get-or-encode-source-data)
+
+**Performance** - slow or overloaded
+- [A consumer lags, or a container is stressed](#load-and-overload)
+
+---
+
 ## Standard diagnostic procedure
 
 1. **Confirm the health first**, so you know which component and what state it is in:
