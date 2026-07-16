@@ -22,6 +22,8 @@ Plain HTTP on port `9090`. `mf-api-gateway` is a DNS name that must resolve to t
 
 Calls are **read-mostly**: the great majority are `GET`s that change nothing. The few that mutate the running system are called out under [[#controlling-the-running-system|Controlling the running system]] below.
 
+**Authentication.** The gateway is **open** today - there is no authentication on the REST interface, so secure it by network placement. Token authentication (a `Bearer` token on each call) and SSO login are planned; see [[Security & Entitlements|Security]].
+
 ---
 
 ## The same services in every deployment
