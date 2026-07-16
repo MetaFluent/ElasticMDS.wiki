@@ -2,7 +2,9 @@
 
 Every component logs, and the **log service** lets you query those logs live over the gateway - by component, by container, by text, and by severity. It is the tool you reach for when you are chasing a problem across a running system. Every query here is a read-only HTTP request to `mf-api-gateway:9090`.
 
-The one-line "recent errors" check is in [[Operations: Monitoring & Diagnostics|Operations-Monitoring]]; this page is the fuller set of ways to slice the logs. (Logs are also written to each component's log directory on disk - this page is about querying them over the gateway.)
+**Logging is centralized.** Components forward their log records to the log service, which holds them. Unlike most gateway APIs, a `queryLogs` request is satisfied by the log service **itself** - it is *not* routed out to the individual containers - so a single query searches across every component at once. The log service also writes a **consolidated log file** to its own log output directory: one merged log of the whole system, in addition to the per-component log directory each component keeps on disk.
+
+The one-line "recent errors" check is in [[Operations: Monitoring & Diagnostics|Operations-Monitoring]]; this page is the fuller set of ways to slice the logs.
 
 **Audience:** Operator (primary), Developer.
 
