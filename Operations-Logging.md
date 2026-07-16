@@ -32,6 +32,21 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,system.Summa
 
 ---
 
+## Reading a record
+
+Each result is one log record - a small JSON object. Its fields (results are newest-first):
+
+| Field | Meaning |
+|-------|---------|
+| `l` | level - `SEVERE`, `WARNING`, `INFO`, `FINE`, ... |
+| `ln` | logger name (the component type) |
+| `c` / `m` | source class / method |
+| `msg` | the log message |
+| `sID` | systemID of the reporting container |
+| `s` / `n` | timestamp (seconds / nanoseconds) |
+
+---
+
 ## All logs for a component type
 
 Filter by `logger`:
@@ -104,8 +119,6 @@ curl -s "http://mf-api-gateway:9090/api/log-service/v1/queryLogs?logger=com.meta
 ```
 
 The full parameter set: `logger`, `systemID`, `level`, `text`, `class`, `method`, `since` (millis), and `limit`. Results are newest-first.
-
-**Reading a record:** `ln` logger, `c` / `m` source class / method, `l` level, `msg` message, `sID` the reporting container's systemID, `s` / `n` timestamp (seconds / nanoseconds).
 
 ---
 
