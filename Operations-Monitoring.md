@@ -37,11 +37,11 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/constituents/*/na
 
 ```json
 [[ { "name": "PacketProtocolServer [protocol=SessionProtocol]", "state": "FULLY_OPERATIONAL" },
-   { "name": "AuthenticationController: FILE-AUTHN",            "state": "FULLY_OPERATIONAL" },
+   { "name": "Projector",                                       "state": "RECOVERING" },
    { "name": "Memory Monitor",                                  "state": "FULLY_OPERATIONAL" } ]]
 ```
 
-Each `state` is one of:
+Here `Projector` is the one to chase; the rest are fine. Each `state` is one of:
 
 | State | Meaning |
 |-------|---------|
@@ -62,16 +62,16 @@ A container reports the **worst** of its constituents' states, so the roll-up is
 Each container and constituent keeps a timestamped **state-history buffer** - the record of how it got to its current state. This is usually enough to point at the cause:
 
 ```
-curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/history"
+curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/constituents/Projector/history"
 ```
 
 ```
-2026-07-15 16:09:34 FULLY_OPERATIONAL   All constituents fully operational
-2026-07-15 16:09:34 RESOURCE_COMPLETE   ETATableAdapter-Default.Quotes.LOCAL -> Waiting for projector state resolution
-2026-07-15 16:09:34 RESOURCE_COMPLETE   ETATableAdapter-Default.Quotes.CurveInputs -> Waiting for projector state resolution
+2026-07-16 10:33:18 RECOVERING          ETAConnection-eta-server-host:14002 -> RECOVERING: Reconnecting
+2026-07-16 09:33:23 FULLY_OPERATIONAL   All constituents fully operational
+2026-07-16 09:33:23 RESOURCE_COMPLETE   ETATableAdapter Default.Quotes.CurveInputs -> Waiting for projector state resolution
 ```
 
-Each line is a timestamp, a state, and a reason, most recent first: the top line is the current state, the lines below show how it got there. A constituent that is stuck or has failed shows its non-`FULLY_OPERATIONAL` state here with the reason - what it is waiting on, or what failed. For a specific constituent, append its name: `.../constituents/<name>/history`. Turning a cause into a fix is the job of [[Operations: Troubleshooting & FAQ|Operations-Troubleshooting]].
+Each line is a timestamp, a state, and a reason, most recent first: the top line is the current state, the lines below show how it got there. Here `Projector` went from `FULLY_OPERATIONAL` to `RECOVERING` when its ETA feed dropped - the reason names exactly what happened. (Append any constituent's name to `.../constituents/<name>/history`.) Turning a cause into a fix is the job of [[Operations: Troubleshooting & FAQ|Operations-Troubleshooting]].
 
 ---
 
