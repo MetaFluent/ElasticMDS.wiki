@@ -18,17 +18,32 @@ Every REST call goes to one place - the **API gateway**, which aggregates every 
 http://mf-api-gateway:9090
 ```
 
-Plain HTTP, port `9090`, on every deployment. `mf-api-gateway` is a DNS name that must resolve to the gateway from wherever you run the command - see [[Deployment: Basics#setting-up-a-dns-entry-for-your-api-gateway|Setting up a DNS entry for your API Gateway]]. (`localhost` does not reach it - the cluster runs behind the gateway alias.)
-
-The gateway exposes the **same set of APIs in every deployment**, regardless of topology. A deployment is just a physical arrangement of one identical set of services, so what you learn here works unchanged from a single consolidated container to a large Kubernetes cluster - only *which* container a service runs in differs, and that is invisible from the gateway.
+Plain HTTP on port `9090`. `mf-api-gateway` is a DNS name that must resolve to the gateway from wherever you run the command - see [[Deployment: Basics#setting-up-a-dns-entry-for-your-api-gateway|Setting up a DNS entry for your API Gateway]]. (`localhost` does not reach it - the cluster runs behind the gateway alias.)
 
 Calls are **read-mostly**: the great majority are `GET`s that change nothing. The few that mutate the running system are called out under [[#controlling-the-running-system|Controlling the running system]] below.
 
 ---
 
-## Discover before you query
+## The same services in every deployment
 
-Do not guess paths - ask the gateway what it offers. Discovery is two steps.
+The gateway exposes the **same set of APIs in every deployment**, regardless of topology. A deployment is only a physical arrangement of one identical set of services, so what you learn here works unchanged from a single consolidated container to a large Kubernetes cluster. The only thing that differs between topologies is *which* container a given service runs in - and that is invisible from the gateway. A query you write against a laptop deployment runs untouched against production.
+
+---
+
+## Singletons and per-container APIs
+
+Two shapes of API, and the difference decides how you address them:
+
+- **Per-container APIs** have one instance per container (or per adapter) - for example `application-state`, `push-distribution-server`, `config`. You pick an instance with the segment right after `/v1/` (see [[#addressing-an-instance|Addressing an instance]]).
+- **Singleton APIs** have exactly one instance in the whole deployment - for example `orchestration` and `log-service`. There is no instance to choose, so you address their resources directly, with no instance segment: `/api/orchestration/v1/sessions/...`.
+
+The `apidoc` (below) tells you which an API is - its `info` block carries `x-singleton: true` or `false`.
+
+---
+
+## Discover what a deployment offers
+
+The gateway describes itself - here is how to ask it what is available, rather than assuming a path.
 
 **1. List the registered APIs.** The catalog names every API in the deployment:
 
@@ -47,87 +62,102 @@ curl -s "http://mf-api-gateway:9090/api/gateway/v1/apis/*/properties/name"
 curl -s "http://mf-api-gateway:9090/api/application-state/v1/apidoc"
 ```
 
-```json
-{
-  "openapi": "3.0.3",
-  "info": { "title": "Application State", "version": "v1", "x-type": "application-state" },
-  "servers": [
-    { "url": "http://.../api/application-state/v1/*" },
-    { "url": "http://.../api/application-state/v1/0982160d-...", "x-instance": "0982160d-..." },
-    { "url": "http://.../api/application-state/v1/13ee295e-...", "x-instance": "13ee295e-..." }
-  ],
-  "paths": { "": { ... }, "/constituents": { ... }, ... }
-}
-```
-
 Two things to read from it:
 
-- **`paths`** - every resource and sub-resource the API offers, and the verbs on each. This is the authoritative list of what you can ask for; **read it for the exact path rather than reusing another API's shape** - each API's resources are its own.
-- **`servers`** - the live **instances** of that API. Each entry is one instance's URL, and `x-instance` is its id. This is how you discover the instance ids to address (below).
+- **`paths`** - every resource and sub-resource the API offers, and the verbs on each. This is the authoritative list of what you can ask for; read it for the exact path, since each API's resources are its own.
+- **`servers`** - the live **instances** of the API. Each entry is one instance's URL, and its `x-instance` value is that instance's id. This is where the real ids come from when you need to address one instance directly.
 
 Every API answers at the fixed pattern `/api/<api-name>/v1/...`. The rest of this page is what goes after that.
 
 ---
 
-## Addressing: which instance
+## Addressing an instance
 
-Most APIs have several instances (one per container, per adapter, and so on). The segment after `.../v1/` chooses which.
+This section applies to **per-container** APIs. (Singletons have no instance segment - skip to [[#working-inside-collections|Working inside collections]].)
 
-**All instances - the wildcard `*`:**
+The segment after `.../v1/` chooses the instance. An instance id is usually a **UUID**; a few APIs use a readable **name** instead. The `apidoc` `servers` block lists the actual ids for the API you are querying.
+
+**All instances - the wildcard `*`.** This is the form you will use most, and it copy-pastes as-is:
 
 ```
 curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,role,state"
 ```
 ```json
-[ { "name": "mf-mds-consolidated", "role": "ACTIVE",  "state": "FULLY_OPERATIONAL" },
-  { "name": "mf-eta-simulator",    "role": "ACTIVE",  "state": "FULLY_OPERATIONAL" } ]
+[ { "name": "mf-mds-consolidated", "role": "ACTIVE", "state": "FULLY_OPERATIONAL" },
+  { "name": "mf-eta-simulator",    "role": "ACTIVE", "state": "FULLY_OPERATIONAL" } ]
 ```
 
-**One instance by id** - the `x-instance` value from the `apidoc` `servers` block:
+**One instance by id.** Substitute a real id from the `apidoc` `servers` block:
 
 ```
-curl -s "http://mf-api-gateway:9090/api/application-state/v1/0982160d-.../name,role,state"
+curl -s "http://mf-api-gateway:9090/api/application-state/v1/<your-instance-id>/name,role,state"
 ```
 
-**One (or several) instances by predicate** - `<attribute>=<value>`, matching on any scalar field the resource exposes, not just its id:
+**One (or several) instances by predicate.** A predicate is an `attribute operator value` test placed in the instance segment; it matches on any scalar field the resource exposes, not just its id. The predicate `name=mf-mds-consolidated` selects the instance whose name is exactly that:
 
 ```
 curl -s "http://mf-api-gateway:9090/api/application-state/v1/name=mf-mds-consolidated/name,role,state"
 ```
-```json
-[ { "name": "mf-mds-consolidated", "role": "ACTIVE", "state": "FULLY_OPERATIONAL" } ]
+
+**Matching by substring - the `~` (like) operator.** Full names are tedious to type, so match on a fragment instead. The predicate `name~mf-mds` selects any instance whose name *contains* `mf-mds`:
+
+```
+curl -s "http://mf-api-gateway:9090/api/application-state/v1/name~mf-mds/name,role,state"
 ```
 
-A predicate **genuinely filters**: a value that matches nothing returns an empty list, `[]`. This is the same mechanism used to pick out a broken component - `.../v1/state=RECOVERING/name` returns only the containers currently recovering.
+A predicate that matches nothing returns an empty list, `[]` - so it filters as well as selects. The same mechanism picks out a broken component: the predicate `state=RECOVERING` returns only the containers currently recovering.
+
+```
+curl -s "http://mf-api-gateway:9090/api/application-state/v1/state=RECOVERING/name,info"
+```
 
 ---
 
-## Selecting inside a collection
+## Working inside collections
 
-Many resources are **collections** - a container's `constituents`, a server's `shards`. Append the collection name, then pick an element.
+Many resources are **collections**, and collections can themselves contain collections - which is how you navigate several levels into a deployment with one URL.
 
-**Every element:**
+The `orchestration` API shows the pattern well (and, being a singleton, needs no instance segment). Its nesting mirrors what a client is doing:
+
+- a **session** is a connected client;
+- each session holds one or more **statements** - the queries that client has open;
+- each statement produces one or more **results**;
+- each result is served by one or more **shards**.
+
+That is four collections nested inside each other. Walk into them with `*` at each level. Ask every session for the text of every query it is running:
 
 ```
-curl -s "http://mf-api-gateway:9090/api/application-state/v1/0982160d-.../constituents/*/name,state"
-```
-
-**One element by name** - the bare name works for any name that has no `/` in it, spaces and dots included:
-
-```
-curl -s "http://mf-api-gateway:9090/api/application-state/v1/0982160d-.../constituents/Memory%20Monitor/name,state"
+curl -s "http://mf-api-gateway:9090/api/orchestration/v1/sessions/*/statements/*/info/expression"
 ```
 ```json
-[ { "name": "Memory Monitor", "state": "FULLY_OPERATIONAL" } ]
+[[ "SELECT *, MFUtil.UPDATED(MFUtil.TIMER(250,'MILLISECONDS'),TRDPRC_1) AS CONSTRAINT_ FROM Chains.RDF WHERE ChainSymbol_='0#CHAIN.1000' AND CONSTRAINT_ = 1" ]]
 ```
 
-**Names with grammar characters** - some component names contain `=`, `[`, `]` (e.g. `PacketProtocolServer [protocol=SessionProtocol]`), which the selector grammar would otherwise try to interpret. The **literal-match** operator `name:value` takes the value verbatim:
+Go the whole way down - every shard's congestion level, across every result of every statement of every session:
 
 ```
-curl -s "http://mf-api-gateway:9090/api/application-state/v1/0982160d-.../constituents/name:PacketProtocolServer%20%5Bprotocol=SessionProtocol%5D/name,state"
+curl -s "http://mf-api-gateway:9090/api/orchestration/v1/sessions/*/statements/*/results/*/shards/*/stats/concernLevel"
 ```
 
-(Collections can contain collections - a constituent can have its own `constituents`. Follow the same path down.)
+The nested arrays in the response mirror the nested collections in the path.
+
+**Filter a collection by predicate.** The predicates from the previous section work at any level. Ask the push server for only the shards that are currently protecting a slow consumer - the predicate `autoConflationEngaged=true` keeps just those elements:
+
+```
+curl -s "http://mf-api-gateway:9090/api/push-distribution-server/v1/*/shards/autoConflationEngaged=true/shardID,offeredUpdates"
+```
+
+**Pick one element by name.** A bare name works for any name without a `/` in it, spaces and dots included:
+
+```
+curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/constituents/Memory%20Monitor/name,state"
+```
+
+**Names with grammar characters.** Some component names contain `=`, `[`, `]` (e.g. `PacketProtocolServer [protocol=SessionProtocol]`), which the selector grammar would otherwise try to interpret. The **literal-match** operator `name:value` takes the value verbatim:
+
+```
+curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/constituents/name:PacketProtocolServer%20%5Bprotocol=SessionProtocol%5D/name,state"
+```
 
 ---
 
@@ -141,7 +171,7 @@ By default a resource returns its whole object. Add a trailing field spec to get
 curl -s "http://mf-api-gateway:9090/api/log/v1/*/level"
 ```
 
-**Several fields - a comma list** (one round trip, returns an object per instance):
+**Several fields - a comma list** (one round trip, an object per instance):
 
 ```
 curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,role,state,info"
@@ -153,8 +183,8 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,role,state,i
 curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,system.summary.systemID"
 ```
 ```json
-[ { "name": "mf-mds-consolidated", "system.summary.systemID": "0982160d-..." },
-  { "name": "mf-eta-simulator",    "system.summary.systemID": "13ee295e-..." } ]
+[ { "name": "mf-mds-consolidated", "system.summary.systemID": "0982160d-0c33-47da-91e0-218cb8777332" },
+  { "name": "mf-eta-simulator",    "system.summary.systemID": "13ee295e-1f2f-4cc5-a855-1d6222f3baf3" } ]
 ```
 
 A projection token that names nothing **fails loudly** - the response is an error naming the token, not a silent empty field - so a typo is easy to spot.
@@ -199,7 +229,7 @@ curl -s "http://mf-api-gateway:9090/api/gateway/v1/apis/*/properties/name"
 # 2. What does the push server expose?
 curl -s "http://mf-api-gateway:9090/api/push-distribution-server/v1/apidoc" | less
 
-# 3. Ask a real question: which shards are engaging conflation right now?
+# 3. Ask a real question: which shards are protecting a slow consumer right now?
 curl -s "http://mf-api-gateway:9090/api/push-distribution-server/v1/*/shards/autoConflationEngaged=true/shardID,offeredUpdates"
 ```
 
@@ -212,12 +242,15 @@ That last line reads as: on every push-distribution-server instance (`*`), take 
 | You want... | Form |
 |-------------|------|
 | List all APIs | `/api/gateway/v1/apis/*/properties/name` |
-| Describe an API | `/api/<api>/v1/apidoc` |
+| Describe an API (and see if it is a singleton) | `/api/<api>/v1/apidoc` |
+| A singleton API's resource | `/api/<api>/v1/<resource>` (no instance segment) |
 | All instances | `/api/<api>/v1/*` |
 | One instance by id | `/api/<api>/v1/<id>` |
-| Instances by attribute | `/api/<api>/v1/<attr>=<value>` |
+| Instances where attribute equals | `/api/<api>/v1/<attr>=<value>` |
+| Instances where attribute contains | `/api/<api>/v1/<attr>~<fragment>` |
 | A collection element by name | `/.../collection/<name>` |
 | ...name with special chars | `/.../collection/name:<verbatim value>` |
+| Filter a collection | `/.../collection/<attr>=<value>` |
 | One field | `/.../<id>/field` |
 | Several fields | `/.../<id>/field1,field2` |
 | A nested field | `/.../<id>/field,parent.child` |
