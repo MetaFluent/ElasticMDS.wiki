@@ -77,7 +77,7 @@ Each line is a timestamp, a state, and a reason, most recent first: the top line
 
 ## Resource monitoring
 
-Three resources - **CPU, memory, and I/O** - across three levels: **containers, servers, and shards.**
+Three resources - **CPU, memory, and throughput** - across three levels: **containers, servers, and shards.**
 
 **Containers - CPU and memory.** Each container reports its host stats:
 
@@ -85,15 +85,35 @@ Three resources - **CPU, memory, and I/O** - across three levels: **containers, 
 curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,system"
 ```
 
-Look at `Summary.loadAverage` and `Summary.memoryUsedPercent` for load and memory pressure at a glance.
+```json
+[
+  { "name": "mf-mds-consolidated",
+    "system": {
+      "Summary": { "loadAverage": 1.44, "memoryUsedPercent": 69 },
+      "Details": { "cpuCount": 24, "osName": "Linux" },
+      "Stats":   { "memoryFree": 490384712, "memoryMax": 16793993216 } } }
+]
+```
 
-**Servers and shards - I/O.** The distribution servers report throughput per shard, and whether the system has had to protect a slow consumer:
+`Summary.loadAverage` and `Summary.memoryUsedPercent` give load and memory pressure at a glance.
+
+**Servers and shards - throughput.** The push distribution server reports per-shard delivery stats, and whether the system has had to protect a slow consumer:
 
 ```
 curl -s "http://mf-api-gateway:9090/api/push-distribution-server/v1/*/shards/"
 ```
 
-Per shard, `writeChannel/ioSummary/bytesPerSecond` is the current output rate, and `autoConflationEngaged` tells you the system has engaged conflation to keep a slow consumer from holding others back. The full per-channel stat surface is in the [[REST API|REST-API]] reference.
+```json
+[
+  { "shardID": "b8a8282a-7f27-4ff5-a456-de572a586bb0",
+    "offeredUpdates": 2300314,
+    "autoConflationEnabled": true,
+    "autoConflationEngaged": false,
+    "clientProfile": { "smoothedMeanRate": 2004.77, "projectedMaxRateUpdatesPerSec": 125000 } }
+]
+```
+
+`clientProfile.smoothedMeanRate` is the current delivery rate (updates per second) and `offeredUpdates` the running total; `autoConflationEngaged` tells you the system has engaged conflation to keep a slow consumer from holding the others back. (Each shard carries more - streams, dictionaries, orchestration stats; byte-level I/O lives on the channels.) The full stat surface is in the [[REST API|REST-API]] reference.
 
 ---
 
@@ -108,7 +128,19 @@ Two ways in:
   curl -s "http://mf-api-gateway:9090/api/log-service/v1/queryLogs?level=SEVERE&limit=20"
   ```
 
-  Filter with `logger`, `text`, `since`, and `limit`; results are newest-first.
+  On a healthy system that returns an empty list - `[]`. Widen the level to see records; each entry is one log line:
+
+  ```json
+  [
+    { "l": "WARNING",
+      "ln": "com.metafluent.blueprint.rtc.eta.server.tcpip",
+      "m": "initChannel",
+      "msg": "channel.ioctl() failed: channel not in active state",
+      "sID": "34f1505a-560e-48c3-95bd-8d020889cb6e" }
+  ]
+  ```
+
+  Filter with `logger`, `text`, `since`, and `limit`; results are newest-first. (`l` level, `ln` logger, `c` / `m` class / method, `sID` the reporting container.)
 
 To investigate a specific component, raise its log level - a change to a running system, so restore it when you are done:
 
