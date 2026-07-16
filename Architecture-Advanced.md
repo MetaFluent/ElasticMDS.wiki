@@ -1,8 +1,47 @@
 # Architecture: Advanced
 
-Advanced topics for architects and operators, beyond the [[Architecture: Basics|Architecture-Basics]] mental model. More sections will be added; this page begins with how the system stays available.
+Advanced topics for architects and operators, beyond the [[Architecture: Basics|Architecture-Basics]] mental model. More sections will be added; it covers how the system is deployed, how it stays available, and how components report their health.
 
 **Audience:** Architect, Operator.
+
+---
+
+## Deployment topologies
+
+Elastic MDS runs the **same set of services** in every deployment. What changes is how those services are *packaged* into containers - from all-in-one to one-per-service. These are the three representative shapes; each is the identical service catalog arranged differently.
+
+### Consolidated
+
+![Consolidated topology](topology-consolidated-brand.png)
+
+- The entire client-facing and control surface collapses into a single container - gateway, session, pub/sub, SQL, push, refresh, and a data-tier projector, all co-resident.
+- Clients reach it through published host ports. The simplest shape to stand up - ideal for development, labs, and small footprints.
+
+### Fine-grained, multi-homed
+
+![Fine-grained multi-homed topology](topology-finegrained-brand.png)
+
+- Every service runs in its own container - the most decomposed shape - across separate role networks (control, private, client).
+- Maximum isolation, and the shape that lets each service be scaled or made redundant independently. This is what a redundant production cluster looks like.
+
+### Scalable, multi-homed
+
+![Scalable multi-homed topology](topology-scalable-multihomed-brand.png)
+
+- Core services (session / pub/sub / SQL) sit together in one container; the **projectors** are a separate, scalable tier that the container manager (`mf-dcm`) fans out to replicas on demand.
+- The shape for elastic content ingest - grow and shrink the data tier with load.
+
+### From operations, they are the same
+
+This is the point that matters for running the system: **operationally, the topologies are interchangeable.** They expose the identical service catalog behind the identical gateway API surface, so every query on the [[Operations: Monitoring & Diagnostics|Operations-Monitoring]], [[Operations: Logging|Operations-Logging]], and [[REST API|REST-API]] pages runs unchanged against any of them. Topology is a deployment decision, not an operational one.
+
+Only three things actually differ when you operate one versus another:
+
+- **How many containers you watch** - one (consolidated) versus many (fine-grained).
+- **Whether services are redundant.** A redundant deployment runs active/standby pairs (below); those show up as two same-named instances, one `ACTIVE` and one `STANDBY`. **Not every deployment is redundant** - many run a single instance of each service.
+- **Whether the projector tier scales** - a scalable topology adds and removes projector replicas through `mf-dcm`.
+
+Choosing a topology is covered in [[Deployment: Basics|Deployment-Basics]].
 
 ---
 
