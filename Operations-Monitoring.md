@@ -140,7 +140,7 @@ Two ways in:
   ]
   ```
 
-  Filter with `logger`, `text`, `since`, and `limit`; results are newest-first. (`l` level, `ln` logger, `c` / `m` class / method, `sID` the reporting container.)
+  Filter with `logger`, `text`, `since`, and `limit`; results are newest-first. (`l` level, `ln` logger, `c` / `m` class / method, `sID` the reporting container.) For the full set of ways to slice the logs - by component, container, text, and severity - see [[Operations: Logging|Operations-Logging]].
 
 To investigate a specific component, raise its log level - a change to a running system, so restore it when you are done:
 

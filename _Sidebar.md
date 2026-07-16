@@ -23,6 +23,7 @@
 
 **Operations**
 - [[Monitoring & Diagnostics|Operations-Monitoring]]
+- [[Logging|Operations-Logging]]
 - [[Dashboard|Dashboard]]
 - [[Troubleshooting & FAQ|Operations-Troubleshooting]]
 
