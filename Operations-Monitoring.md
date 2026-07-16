@@ -89,13 +89,13 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,system"
 [
   { "name": "mf-mds-consolidated",
     "system": {
-      "Summary": { "loadAverage": 1.44, "memoryUsedPercent": 69 },
-      "Details": { "cpuCount": 24, "osName": "Linux" },
-      "Stats":   { "memoryFree": 490384712, "memoryMax": 16793993216 } } }
+      "summary": { "loadAverage": 1.44, "memoryUsedPercent": 69 },
+      "details": { "cpuCount": 24, "osName": "Linux" },
+      "stats":   { "memoryFree": 490384712, "memoryMax": 16793993216 } } }
 ]
 ```
 
-`Summary.loadAverage` and `Summary.memoryUsedPercent` give load and memory pressure at a glance.
+`summary.loadAverage` and `summary.memoryUsedPercent` give load and memory pressure at a glance.
 
 **Servers and shards - throughput.** The push distribution server reports per-shard delivery stats, and whether the system has had to protect a slow consumer:
 

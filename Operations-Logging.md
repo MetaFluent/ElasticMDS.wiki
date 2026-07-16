@@ -20,13 +20,13 @@ Most queries filter by a **component type** or a **container**:
 - A **container** is identified by its **systemID**. List name-to-systemID for the deployment:
 
 ```
-curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,system.Summary.systemID"
+curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,system.summary.systemID"
 ```
 
 ```json
 [
-  { "name": "mf-mds-consolidated", "system.Summary.systemID": "9f9e8615-0ea8-483f-ada6-42c924860f7f" },
-  { "name": "mf-eta-simulator",    "system.Summary.systemID": "34f1505a-560e-48c3-95bd-8d020889cb6e" }
+  { "name": "mf-mds-consolidated", "system.summary.systemID": "9f9e8615-0ea8-483f-ada6-42c924860f7f" },
+  { "name": "mf-eta-simulator",    "system.summary.systemID": "34f1505a-560e-48c3-95bd-8d020889cb6e" }
 ]
 ```
 
