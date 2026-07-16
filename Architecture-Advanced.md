@@ -12,21 +12,21 @@ Elastic MDS runs the **same set of services** in every deployment. What changes 
 
 ### Consolidated
 
-![Consolidated topology](topology-consolidated-brand.png)
+![Consolidated topology](./topology-consolidated-brand.svg)
 
 - The entire client-facing and control surface collapses into a single container - gateway, session, pub/sub, SQL, push, refresh, and a data-tier projector, all co-resident.
 - Clients reach it through published host ports. The simplest shape to stand up - ideal for development, labs, and small footprints.
 
 ### Fine-grained, multi-homed
 
-![Fine-grained multi-homed topology](topology-finegrained-brand.png)
+![Fine-grained multi-homed topology](./topology-finegrained-brand.svg)
 
 - Every service runs in its own container - the most decomposed shape - across separate role networks (control, private, client).
 - Maximum isolation, and the shape that lets each service be scaled or made redundant independently. This is what a redundant production cluster looks like.
 
 ### Scalable, multi-homed
 
-![Scalable multi-homed topology](topology-scalable-multihomed-brand.png)
+![Scalable multi-homed topology](./topology-scalable-multihomed-brand.svg)
 
 - Core services (session / pub/sub / SQL) sit together in one container; the **projectors** are a separate, scalable tier that the container manager (`mf-dcm`) fans out to replicas on demand.
 - The shape for elastic content ingest - grow and shrink the data tier with load.
