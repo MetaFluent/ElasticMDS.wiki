@@ -26,6 +26,7 @@
 - [[Logging|Operations-Logging]]
 - [[Dashboard|Dashboard]]
 - [[Troubleshooting & FAQ|Operations-Troubleshooting]]
+- [[AI-Assisted Troubleshooting|AI-Troubleshooting]]
 
 **Developing Applications**
 - [[JMS|Develop-JMS]]
@@ -36,4 +37,5 @@
 
 **Reference**
 - [[REST API|REST-API]]
+- [[Log Message Reference|Log-Message-Reference]]
 - [[Release Notes & Compatibility|Release-Notes]]
