@@ -1,6 +1,6 @@
 # Architecture: Advanced
 
-Advanced topics for architects and operators, beyond the [[Architecture: Basics|Architecture-Basics]] mental model. More sections will be added; it covers how the system is deployed, how it stays available, and how components report their health.
+Advanced topics for architects and operators, beyond the [[Architecture: Basics|Architecture-Basics]] mental model. It covers how the system is deployed, how it stays available and handles load, and how components report their health.
 
 **Audience:** Architect, Operator.
 
@@ -45,6 +45,18 @@ Choosing a topology is covered in [[Deployment: Basics|Deployment-Basics]]; how 
 
 ---
 
+## Resilience: three layers
+
+Elastic MDS keeps a deployment available through three complementary mechanisms, coarsest to finest. They are independent, and a deployment combines the ones it needs:
+
+- **Automatic restart.** The deployment substrate - Docker or Kubernetes - restarts a container that fails, and the other services tolerate a peer's brief absence and reconnect when it returns. Every deployment gets this baseline.
+- **Active/standby.** The services that must not blink can run as hot standby pairs that take over in seconds (below).
+- **Auto-scaling.** The projector tier grows and shrinks with load, so capacity tracks demand rather than being fixed at provisioning time (below).
+
+A deployment might rely on restart alone, add active/standby for the services that carry client state, and add auto-scaling where load is elastic - each layer is opt-in.
+
+---
+
 ## High availability: active/standby
 
 The functional services that must behave as a single logical instance - the session, pub/sub, and SQL query servers, and the orchestration coordinator - can be run as **two or more physical instances** for availability. At any moment one instance is **ACTIVE** (serving clients) and the others are **STANDBY**.
@@ -66,6 +78,30 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,role,state"
 ```
 
 `role` is distinct from `state`: `state` is the instance's operational health (is it working), while `role` is its active/standby standing (is it the one serving). During a failover you would see a `STANDBY` instance become `ACTIVE`. Watching these is covered in [[Operations: Monitoring & Diagnostics|Operations-Monitoring]].
+
+---
+
+## Auto-scaling
+
+Elastic MDS scales its compute tier by adding and removing whole **projectors** - the containers that host content adapters and serve query targets. Rather than resizing a running process, the platform grows capacity by launching more projectors and shrinks it by retiring ones no longer needed; a **container manager** handles starting and stopping them on the underlying infrastructure.
+
+Scaling follows sustained load against each projector's capacity: when utilization stays above a high-water level, another projector is provisioned and new work is routed to it; when it stays comfortably below a low-water level, a projector is drained of its work and retired. The response is **damped** - brief spikes and dips do not trigger action, so capacity tracks the trend, not the noise.
+
+Auto-scaling works **alongside redundancy, not instead of it**: a topology's configured minimum number of live copies is always maintained regardless of how many projectors are currently running, and scaling applies only to topologies designated **scalable** - fixed-size topologies are unaffected. When, and how aggressively, to scale is governed by a scaling **policy** a deployment can tune or replace.
+
+The container manager has a different implementation per environment: a Docker-based one for **development and lab** use, and a Kubernetes-based one for **production**. Where neither container platform is in use, run at fixed capacity and rely on restart and active/standby for resilience. The scalable topology this applies to is shown under [Deployment topologies](#deployment-topologies); running it is covered in [[Deployment: Advanced|Deployment-Advanced]].
+
+---
+
+## Slow-consumer protection and auto-conflation
+
+A single distribution server fans the same updates out to many independent consumer connections. If one consumer - its application, its network, or a downstream system - cannot keep pace with the update rate it subscribed to, unread data backs up on the server for that connection. Left unmanaged, that backlog consumes shared resources and can degrade delivery for **other** consumers on the same server, including ones handling the very same data comfortably.
+
+Elastic MDS prevents that automatically, with no per-consumer tuning. It continuously **profiles each consumer connection** - how fast the client is actually consuming, how much backlog is building, and how close the connection is running to a capacity ceiling **learned from its own recent behavior** rather than a fixed guess. A new or recently active connection is treated cautiously - assumed potentially slow until it proves sustained fast performance - because it is safer to be briefly careful with a fast consumer than to miss a struggling one.
+
+When a connection cannot sustain the offered rate, the platform engages **conflation** for that connection alone: instead of delivering every intermediate update, it coalesces the updates arriving in a short window into a single update carrying the **current value**. The slow consumer receives fewer messages but always the latest data - never stale, never silently dropped - and consumers that are keeping up are left untouched. Where it can, the platform first **redistributes load** - rebalancing which server handles a connection, or **splitting** a consumer's stream across additional shards so it is served within capacity - and conflates only the connections that still cannot keep up.
+
+The result: one deployment serves demanding low-latency consumers and slower ones side by side, protects the fast consumers from a neighbor's problem, and stays stable through load bursts such as a market open. Whether conflation is engaged on a running system is visible in [[Operations: Monitoring & Diagnostics#resource-monitoring|resource monitoring]].
 
 ---
 
