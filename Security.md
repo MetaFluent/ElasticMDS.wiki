@@ -43,10 +43,19 @@ The authorization framework:
 
 1. **Read access** is controlled at the **item / row** level.
 2. **Write access** is controlled at the **item / row** level.
-3. It is integrated with the **derived-content framework**: read access to a piece of derived content requires **transitive access to every input** it is computed from - if a client is not entitled to an input, it is not entitled to the result.
-4. Access control is **live** - a client's read or write access can be **refreshed at any time**, so entitlements can be granted or revoked while the client stays connected.
+3. Access control is **live** - a client's read or write access can be **refreshed at any time**, so entitlements can be granted or revoked while the client stays connected.
 
 *Advanced: within some adapters the entitlements binding is finer still - per table - so different tables served by one adapter can be governed by different entitlements services.*
+
+---
+
+## Transitive entitlement for derived content
+
+Elastic MDS produces **derived content** - values computed from other content, such as a mid price calculated from bid and ask, or a view that joins several tables (see [[Architecture: Basics|Architecture-Basics]]). Access control follows the computation:
+
+> **Read access to a piece of derived content requires access to every input it is derived from - transitively.**
+
+If a client is not entitled to one of the inputs, it is not entitled to the derived result, no matter how deep the derivation chain runs. The entitlement of a result is never weaker than the entitlement of its inputs - so a computed column or a view cannot be used to launder access to content a user is not permitted to see. Entitlement is enforced on the underlying content, not on the presentation of it.
 
 ---
 
