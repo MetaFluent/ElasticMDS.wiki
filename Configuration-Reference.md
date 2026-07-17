@@ -1,6 +1,11 @@
 # Configuration Reference
 
-This is a reference you **generate**, not one this guide ships. [[Configuration: Basics|Configuration-Basics]] covers setting values and the configuration reports; [[Configuration: Advanced|Configuration-Advanced]] covers how a final value is assembled. This page is how to produce the exact, version-accurate list of settings for the release you are running, and how to read it.
+This is a reference you get **from the product**, not one this guide ships. Elastic MDS carries its own configuration reference in two complementary forms, each always accurate for the exact release you run:
+
+- the **annotated properties files** baked into each image, which explain what every setting *means*, and
+- the **live self-report** over the gateway, which shows what every setting is *set to*.
+
+[[Configuration: Basics|Configuration-Basics]] covers setting values and the on-disk reports; [[Configuration: Advanced|Configuration-Advanced]] covers how a final value is assembled. This page is those two references and how to read them.
 
 **Audience:** Administrator, Operator.
 
@@ -8,15 +13,90 @@ This is a reference you **generate**, not one this guide ships. [[Configuration:
 
 ## Why there is no master list here
 
-A printed table of "every setting and its default" would be wrong almost immediately. The complete set of settings, and their shipped defaults, depends on the **version** you run and on which **components** your deployment includes. A release that changes a default, adds a setting, or drops one would leave any static table quietly out of date.
-
-So the authoritative reference is the **running system itself**. Every component reports each of its settings, the default shipped for its version, and the value that setting resolved to - and each entry is stamped with the component's version. That is always exactly right for what you are actually running.
+A printed table of "every setting and its default" would be wrong almost immediately. The complete set of settings, and their defaults, depends on the **version** you run and on which **components** your deployment includes. So rather than reproduce a table that would rot, Elastic MDS ships the reference inside the product, version-stamped, and lets the running system report itself.
 
 ---
 
-## Generate your configuration reference
+## The annotated reference in each image
 
-One call produces a complete, version-accurate reference for a deployment - every setting in effect across every component, each with its default and its resolved value. Save it as an artifact for the release:
+Every component (blueprint) contributes a **generated, fully commented properties file** describing all of its settings. These are baked into each image under `/app/config/defaults/`, one file per component:
+
+```
+/app/config/defaults/com.metafluent.blueprint.rtc.session.server.tcpip.properties
+/app/config/defaults/com.metafluent.blueprint.rtc.push.server.tcpip.properties
+/app/config/defaults/com.metafluent.blueprint.core.utilities.properties
+...
+```
+
+Each file is organised by **bean** (a configurable object within the component), and for every setting gives a description and its default:
+
+```
+# Component: com.metafluent.blueprint.rtc.session.server.tcpip
+# [Generated from version 6.3.0]
+...
+# Bean: tcpipServer
+# Purpose:
+#   TCP/IP network server
+######################
+# Property: server.default
+# Description:
+#   Default network port
+# [Default: 8900]
+#
+server.default=8900
+```
+
+These files are the **"what does it mean"** reference - the descriptions live here, in the image, not in the wiki, so they always match the version you are running. Extract them with plain Docker:
+
+```
+# Copy every annotated file out of a running container:
+docker cp <container>:/app/config/defaults ./config-defaults
+
+# Read one component's file without copying it out:
+docker exec <container> cat /app/config/defaults/com.metafluent.blueprint.rtc.session.server.tcpip.properties
+
+# Or straight from an image, with nothing running:
+id=$(docker create <image>); docker cp "$id":/app/config/defaults ./config-defaults; docker rm "$id"
+```
+
+Note the version stamp in the header (`from version 6.3.0`): the file documents *exactly* the settings and defaults of the component version in that image.
+
+---
+
+## Short names and fully-qualified names
+
+The annotated files use **short** property names - `manager.etaServerHost`, `server.default` - each scoped to the single component its file documents. The short form is where every setting is *defined*, and for **most settings it is the only place they appear**: the majority are never written out in fully-qualified form anywhere in a deployment.
+
+A **fully-qualified name** prefixes the short name with the component: **`<component>.<short-name>`**, where `<component>` is the `# Component:` line at the top of the annotated file (also its filename). That is the form you use to set a value in **`deployment.properties`**.
+
+Take a foundational example - the host of the upstream market-data feed. Its annotated entry, in `com.metafluent.blueprint.rtc.content.adapter.eta.properties`, is short:
+
+```
+# Bean: manager
+######################
+# Property: manager.etaServerHost
+# Description:
+#   Host name for ETA server
+# [Default: eta-server-host]
+#
+manager.etaServerHost=eta-server-host
+```
+
+and in `deployment.properties` it is set by its fully-qualified name - the component prefix, then that same short name:
+
+```
+com.metafluent.blueprint.rtc.content.adapter.eta.manager.etaServerHost=eta-server-host
+```
+
+`deployment.properties` pre-lists the settings a deployment commonly changes, each already fully-qualified (which ones, and why, is [tunable vs the full configurable surface](#tunable-settings-vs-the-full-configurable-surface) below). **Everything else exists only in the short-form annotated files, at its default** - but that does not put it out of reach: any setting can be overridden by adding its fully-qualified name to `deployment.properties`. Read the short name and its component from the annotated file, join them with a dot, and you have the name to set. (The session port from earlier, `server.default`, is one of these short-only settings - foundational, but not pre-listed, so its fully-qualified name appears nowhere until you write it.)
+
+The self-report uses this same split, which is what makes the two references line up: its `bundleName` is the component and its `name` is the short name - join them with a dot for the fully-qualified name to set.
+
+---
+
+## Generate a live configuration reference
+
+The annotated files tell you what settings mean; the **`config` API** tells you what they are currently **set to**. One call dumps every setting in effect across every component, each with its default and resolved value, version-stamped - a complete, live reference for the deployment. Save it as an artifact for the release:
 
 ```
 curl -s "http://mf-api-gateway:9090/api/config/v1/*/fullProperties?bundleName=.*" \
@@ -41,15 +121,15 @@ Each entry pins a component and its **version**. The outer array holds one eleme
 ]
 ```
 
-This is the same content each component writes to its startup **full report** on disk (the file ending `-FullPropertiesReportXMLFile.xml`, see [[Configuration: Basics|Configuration-Basics]]) - the gateway call just gathers it across the whole deployment in one request. On a multi-container deployment the outer array has one element per container, which is why you narrow to a single one with `image=` (below).
+This is the same content each component writes to its startup **full report** on disk (the file ending `-FullPropertiesReportXMLFile.xml`, see [[Configuration: Basics|Configuration-Basics]]) - the gateway call just gathers it across the whole deployment in one request, live. On a multi-container deployment the outer array has one element per container, which is why you narrow to a single one with `image=` (below).
 
 **Reading an entry:**
 
 | Field | Meaning |
 |-------|---------|
-| `bundleName` | The component the setting belongs to. |
+| `bundleName` | The component the setting belongs to (the `<component>` half of a fully-qualified name). |
 | `bundleVersion` | The component's version - what makes the entry a reference for *this* release. |
-| `name` | The setting. |
+| `name` | The setting's short name (the `<short-name>` half). |
 | `default` | The value shipped for this version - the reference value. |
 | `actual` | What it resolved to in this deployment: the default, unless an override changed it (see [[Configuration: Advanced#how-a-deployments-configuration-is-assembled|how values are assembled]]). |
 
@@ -59,21 +139,18 @@ To scope the dump - by component with the `bundleName` regex, or to a single con
 
 ## Tunable settings vs the full configurable surface
 
-Not every setting reported above is one you are expected to touch. There are two levels:
+Not every setting is one you are expected to touch. `deployment.properties` pre-lists a curated **tunable** subset - the settings a deployment commonly adjusts - already in fully-qualified form, grouped by component, each with its description and default (this is [[Configuration: Basics#setting-values|setting values]]). That subset is your starting point.
 
-- **Tunable settings** are the curated subset surfaced in **`deployment.properties`**, each with a description and its default (see [[Configuration: Basics#setting-values|setting values]]). These are the settings a deployment is expected to adjust - your starting point.
-- The **full configurable surface** is everything the self-report reveals: every setting that has a default, including many that never appear in `deployment.properties` because a deployment rarely needs them.
-
-The rule of thumb: **tune from `deployment.properties`; use the self-report as the exhaustive reference behind it.** When you need a setting that is not among the tunables, the self-report gives you its exact name, its default, and its current value - everything required to override it.
+Behind it is the **full configurable surface**: every setting in the annotated `config/defaults/` files, and everything the self-report returns. Any of these can be overridden - add its fully-qualified name to `deployment.properties` - even if it is not pre-listed as tunable. Reach past the tunables only when you need a setting they do not cover: the annotated file gives you its meaning and default, and the self-report gives you its current value.
 
 ---
 
 ## Keeping the reference accurate across upgrades
 
-Because every entry carries `bundleVersion`, a saved dump is pinned to a specific release. When you upgrade:
+Both references are version-stamped - the annotated file headers and every self-report entry carry the component version - so both pin to a specific release. When you upgrade:
 
-1. Regenerate the dump against the new release.
-2. Diff it against the one you saved for the previous release.
+1. Regenerate the self-report dump (or re-extract the annotated files) against the new release.
+2. Diff it against the copy you saved for the previous release.
 
 The diff shows exactly which defaults changed and which settings were added or removed between versions - the version-to-version configuration delta, straight from the product rather than from release notes.
 
