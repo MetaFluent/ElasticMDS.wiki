@@ -28,8 +28,6 @@ That is the whole first look. Once it clicks, branch into the role below that ma
 
 *Optional:* [[Entitlements Context|Entitlements-Context]] - only if your application must enforce access control on behalf of its own users. Most applications never need it.
 
-You do **not** need the REST API, deployment, or operations pages to write an application - content comes to you over JMS/JDBC, not REST.
-
 ---
 
 ## Operator
@@ -44,7 +42,7 @@ You bring a deployment up and keep it healthy.
 6. [[Operations: Troubleshooting & FAQ|Operations-Troubleshooting]] - symptom to cause to remedy. **In an emergency, start here.**
 7. [[Security & Entitlements|Security]] - authentication, access control, and keeping the gateway on a trusted network.
 
-The [[REST API|REST-API]] is the **control and management interface** behind the monitoring queries - reach for it when you want to script a check or build your own tooling. It is not how applications get data.
+The [[REST API|REST-API]] is the **control and management interface** behind the monitoring queries - reach for it when you want to script a check or build your own tooling.
 
 ---
 
@@ -63,11 +61,11 @@ The [[REST API|REST-API]] is the control-plane surface if you are integrating mo
 
 ## Already a MetaFluent v5 user
 
-Your application code is **fully compatible and runs unchanged**. The one delta is the new **MarketData** context and its topic syntax.
+Your application code is **fully compatible and runs unchanged**. The new **MarketData** context unlocks new content and capabilities when you want them.
 
-1. [[JMS Application Development|Develop-JMS]] - the MarketData context and what changes in topic syntax.
+1. [[JMS Application Development|Develop-JMS]] - the MarketData context and the topic syntax it introduces.
 
-From there, follow the **Application developer** path above - everything else you know still applies.
+From there, follow the **Application developer** path above - everything you already know still applies.
 
 ---
 
@@ -75,10 +73,10 @@ From there, follow the **Application developer** path above - everything else yo
 
 | You want to... | Go to |
 |----------------|-------|
-| Get content into an application | [[JMS Application Development|Develop-JMS]] / [[JDBC Application Development|Develop-JDBC]] |
-| Stand up a running system | [[Quick Start|Quick-Start]] / [[Deployment: Basics|Deployment-Basics]] |
-| Figure out why something is wrong | [[Operations: Troubleshooting & FAQ|Operations-Troubleshooting]] |
-| Understand how a piece works | [[Architecture: Basics|Architecture-Basics]] / [[Architecture: Advanced|Architecture-Advanced]] |
-| Look up a term | [[Glossary]] |
+| Get content into an application | [JMS](Develop-JMS) / [JDBC](Develop-JDBC) |
+| Stand up a running system | [Quick Start](Quick-Start) / [Deployment: Basics](Deployment-Basics) |
+| Figure out why something is wrong | [Troubleshooting](Operations-Troubleshooting) |
+| Understand how a piece works | [Architecture: Basics](Architecture-Basics) / [Architecture: Advanced](Architecture-Advanced) |
+| Look up a term | [Glossary](Glossary) |
 
 Every term used across the guide is defined in the [[Glossary]].
