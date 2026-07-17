@@ -59,7 +59,7 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/constituents/<nam
 
 | Symptom | Likely cause | Remedy |
 |---------|--------------|--------|
-| Stuck at `INITIALIZING`, or terminal `INITIALIZATION_ERROR` | A required setting is missing or wrong (an unset `$(VAR)`, a bad host or path) | Check the effective configuration ([[Configuration: Basics|Configuration-Basics]]); correct the deployment's `deployment.properties`; restart the container |
+| Stuck at `INITIALIZING`, or terminal `INITIALIZATION_ERROR` | A required setting is missing or wrong (an unset `$(VAR)`, a bad host or path) | Check the effective configuration ([Configuration: Basics](Configuration-Basics)); correct the deployment's `deployment.properties`; restart the container |
 | `INITIALIZING` never completes | A dependency the component needs (a source, store, or peer) is not up or not routable | The `info`/history reason names it - bring the dependency up or fix the address |
 | `INITIALIZATION_ERROR` naming a file or resource | A file, descriptor, or mount the component expects is not present | Provide the resource the reason names; restart |
 | A port/bind error in the logs | Another process holds the configured port | Free the port or reconfigure it; restart |
@@ -91,8 +91,8 @@ Redundant services appear as a same-named pair - one `ACTIVE`, one `STANDBY` - t
 | Symptom | Likely cause | Remedy |
 |---------|--------------|--------|
 | A standby sits at `RESOURCE_COMPLETE` and never reaches `FULLY_OPERATIONAL` | **Normal** - a hot standby is held at `RESOURCE_COMPLETE`, awaiting activation | No action; it is ready and will take over if the active fails |
-| A component you expect is absent from the state list or the catalog | Its container did not start, or cannot reach the gateway | Confirm the container is running ([[Deployment: Basics|Deployment-Basics]]); check gateway reachability (see the FAQ) |
-| No instance shows `role` `ACTIVE` for a service that should have one | The active/standby members cannot see each other, so none has claimed the active role | Confirm the members are up and can reach one another over the control network; see active/standby in [[Architecture: Advanced|Architecture-Advanced]] |
+| A component you expect is absent from the state list or the catalog | Its container did not start, or cannot reach the gateway | Confirm the container is running ([Deployment: Basics](Deployment-Basics)); check gateway reachability (see the FAQ) |
+| No instance shows `role` `ACTIVE` for a service that should have one | The active/standby members cannot see each other, so none has claimed the active role | Confirm the members are up and can reach one another over the control network; see active/standby in [Architecture: Advanced](Architecture-Advanced) |
 | A standby did not promote after its active failed | The standby was not ready (`RESOURCE_COMPLETE`), or could not confirm the active was gone | Read the standby's state and history for the reason |
 
 ---
@@ -101,10 +101,10 @@ Redundant services appear as a same-named pair - one `ACTIVE`, one `STANDBY` - t
 
 | Symptom | Likely cause | Remedy |
 |---------|--------------|--------|
-| The connection times out | Wrong host or port | Client connects to the session server (e.g. `:8900`); verify the connection string ([[JMS Application Development|Develop-JMS]], [[JDBC Application Development|Develop-JDBC]]) |
+| The connection times out | Wrong host or port | Client connects to the session server (e.g. `:8900`); verify the connection string ([JMS Application Development](Develop-JMS), [JDBC Application Development](Develop-JDBC)) |
 | The connection is refused or nothing is listening | The server the client points at is not running, or is not reachable on the network | Confirm the target is up and routable |
-| The connection is rejected with a context error | The named **context** is invalid or not loaded | Verify the context name the application selects ([[JMS Application Development|Develop-JMS]]) |
-| The connection is rejected on login | Authentication or entitlement failure | Supply valid credentials; confirm the user is entitled ([[Entitlements Context|Entitlements-Context]]); login failures are logged server-side |
+| The connection is rejected with a context error | The named **context** is invalid or not loaded | Verify the context name the application selects ([JMS Application Development](Develop-JMS)) |
+| The connection is rejected on login | Authentication or entitlement failure | Supply valid credentials; confirm the user is entitled ([Entitlements Context](Entitlements-Context)); login failures are logged server-side |
 
 If your **REST** calls are what fail to connect (not a client app), that is a gateway/DNS issue - see the FAQ below.
 
@@ -127,8 +127,8 @@ The history names the connection and the logs show the drop and retry - for the 
 
 | Symptom | Likely cause | Remedy |
 |---------|--------------|--------|
-| Subscribes successfully but receives no updates | Invalid topic/context syntax - the topic is *passive* (accepted but matches no content) | The context decides topic syntax; the bare v5 shorthand only works under the v5 context, while `MarketData-6.0.0` needs the schema-qualified form ([[Dynamic Data Conventions|Dynamic-Data-Conventions]]) |
-| Receives only status messages, or "access denied" | Not entitled - the client, or the server on the client's behalf, is not permitted the content | Confirm the entitlement ([[Entitlements Context|Entitlements-Context]]); the status text carries the reason |
+| Subscribes successfully but receives no updates | Invalid topic/context syntax - the topic is *passive* (accepted but matches no content) | The context decides topic syntax; the bare v5 shorthand only works under the v5 context, while `MarketData-6.0.0` needs the schema-qualified form ([Dynamic Data Conventions](Dynamic-Data-Conventions)) |
+| Receives only status messages, or "access denied" | Not entitled - the client, or the server on the client's behalf, is not permitted the content | Confirm the entitlement ([Entitlements Context](Entitlements-Context)); the status text carries the reason |
 | Receives `STALE` | The upstream source is disrupted | This is the source-data case above - check the adapter's state |
 
 ---
@@ -138,7 +138,7 @@ The history names the connection and the logs show the drop and retry - for the 
 | Symptom | Likely cause | Remedy |
 |---------|--------------|--------|
 | One client lags while others are fine | The client is a **slow consumer**; the system engaged auto-conflation to protect the others | Protective, not an error. Confirm with the shards query below; if chronic, the client must read faster or subscribe to less |
-| A container is sluggish or reports `STRESSED` | CPU or memory pressure - too much subscribed content, an undersized container, or a runaway consumer | Add capacity, or let auto-scaling add a projector where it applies ([[Architecture: Advanced|Architecture-Advanced]]) |
+| A container is sluggish or reports `STRESSED` | CPU or memory pressure - too much subscribed content, an undersized container, or a runaway consumer | Add capacity, or let auto-scaling add a projector where it applies ([Architecture: Advanced](Architecture-Advanced)) |
 
 ```
 curl -s "http://mf-api-gateway:9090/api/push-distribution-server/v1/*/shards/autoConflationEngaged=true/shardID,offeredUpdates"
