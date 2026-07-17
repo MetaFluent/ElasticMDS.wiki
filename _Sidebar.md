@@ -27,6 +27,7 @@
 - [[Dashboard|Dashboard]]
 - [[Troubleshooting & FAQ|Operations-Troubleshooting]]
 - [[AI-Assisted Troubleshooting|AI-Troubleshooting]]
+- [[API Token Administration|API-Token-Administration]]
 
 **Developing Applications**
 - [[JMS|Develop-JMS]]
