@@ -34,7 +34,7 @@ The gateway exposes the **same set of APIs in every deployment**, regardless of 
 
 ## Singletons and per-container APIs
 
-Two shapes of API, and the difference decides how you address them:
+Two kinds of API, and the difference decides how you address them:
 
 - **Per-container APIs** have one instance per container (or per adapter) - for example `application-state`, `push-distribution-server`, `config`. You pick an instance with the segment right after `/v1/` (see [[#addressing-an-instance|Addressing an instance]]).
 - **Singleton APIs** have exactly one instance in the whole deployment - for example `orchestration` and `log-service`. There is no instance to choose, so you address their resources directly, with no instance segment: `/api/orchestration/v1/sessions/...`.
@@ -165,7 +165,7 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/constituents/name
 
 ## Projection: shaping the response
 
-By default a resource returns its whole object. Add a trailing field spec to get back only what you want - fewer bytes, and exactly the shape your script expects.
+By default a resource returns its whole object. Add a trailing field spec to get back only what you want - fewer bytes, and exactly the structure your script expects.
 
 **One field:**
 

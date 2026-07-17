@@ -78,4 +78,4 @@ Either gives you a Docker-free, conventionally managed install, controlled with 
 
 - [[Deployment: Basics|Deployment-Basics]] - the deployment model, configuration, and gateway DNS that this page builds on.
 - [[Configuration: Basics|Configuration-Basics]] - what the configuration you supply actually contains.
-- [[Deployment: Advanced|Deployment-Advanced]] - production-shaped topologies and scaling.
+- [[Deployment: Advanced|Deployment-Advanced]] - production-grade topologies and scaling.

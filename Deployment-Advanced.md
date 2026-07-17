@@ -1,6 +1,6 @@
 # Deployment: Advanced
 
-[[Deployment: Basics|Deployment-Basics]] gets a deployment running. This page is about the part that decides whether clients can actually reach it: **networking** - how each server chooses what to listen on and what address to hand a client, and how the deployment shapes (from a laptop to Kubernetes) follow from a few choices.
+[[Deployment: Basics|Deployment-Basics]] gets a deployment running. This page is about the part that decides whether clients can actually reach it: **networking** - how each server chooses what to listen on and what address to hand a client, and how the deployment topologies (from a laptop to Kubernetes) follow from a few choices.
 
 The good news up front: **you choose how much networking you take on, and the simple choice is a first-class one.** Most deployments never touch anything on this page.
 
@@ -79,15 +79,15 @@ The gateway does not use the data-server transport; it has its own, simpler host
 
 ---
 
-## Deployment shapes
+## Deployment topologies
 
-The same service catalog runs in every shape (see the topology diagrams in [[Architecture: Advanced|Architecture-Advanced]]); what changes is the networking. Compositions are **worked templates** for these shapes; **Kubernetes is the production substrate**.
+The same service catalog runs in all of them (see the topology diagrams in [[Architecture: Advanced|Architecture-Advanced]]); what changes is the networking. Compositions are **worked templates** for these; **Kubernetes is the production substrate**.
 
 **Eclipse / developer.** No networks; wildcard bind; the bound IP is the dev machine's own address, reachable because the client is local. Nothing network-specific to set.
 
 **Docker, host networking** (`consolidated`, `scalable`, `static`). Containers share the host stack; wildcard bind; the bound IP *is* the host IP, reachable by external clients at the host's address. Requires `METAFLUENT_HOST_UID`; no logical networks.
 
-**Docker, bridged single-network** (`consolidated-bridged`, `scalable-bridged`). One Docker bridge; the advertised address is the container's **bridge IP**, reachable **only from sibling containers on the same bridge** (by service name). Run clients as siblings; off-host clients need published ports or a different shape.
+**Docker, bridged single-network** (`consolidated-bridged`, `scalable-bridged`). One Docker bridge; the advertised address is the container's **bridge IP**, reachable **only from sibling containers on the same bridge** (by service name). Run clients as siblings; off-host clients need published ports or a different topology.
 
 **Docker, macvlan / multihomed-bridged** (`scalable-multihomed-bridged`, `fine-grained-multihomed-bridged`). The reference for segmentation: distinct `control` / `client-a` / `client-b` / `external` networks, each server bound and advertised per network. **macvlan** puts containers directly on the physical LAN, so off-host clients on the same L2 reach them without published ports. Author a descriptor with a `Cidr` per network; set `AdvertiseHost` only where the bound IP is not client-routable.
 
@@ -109,7 +109,7 @@ The same service catalog runs in every shape (see the topology diagrams in [[Arc
 ## Where to go next
 
 - [[Deployment: Basics|Deployment-Basics]] - deployment projects, base images, and running a composition.
-- [[Architecture: Advanced|Architecture-Advanced]] - the topology diagrams these shapes correspond to.
+- [[Architecture: Advanced|Architecture-Advanced]] - the topology diagrams these correspond to.
 - [[Configuration: Advanced|Configuration-Advanced]] - the `$(...)` environment substitution behind the network variables.
 - [[Security & Entitlements|Security]] - keeping the gateway on a management network.
 - [[Operations: Monitoring & Diagnostics|Operations-Monitoring]] - confirming reachability on a running system.

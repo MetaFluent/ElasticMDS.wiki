@@ -1,6 +1,6 @@
 # Worked Example: SimpleSubscriber
 
-`SimpleSubscriber`, in the SDK, is the canonical shape of a MetaFluent JMS subscriber. Nearly every subscribing application follows this pattern, and it is deliberately small - it uses only the standard `javax.jms` API, with nothing MetaFluent-specific beyond the connection factory and the [[Dynamic Data Conventions|Dynamic-Data-Conventions]] used to read messages. Compared with a typical market-data application it is trivial.
+`SimpleSubscriber`, in the SDK, is the canonical form of a MetaFluent JMS subscriber. Nearly every subscribing application follows this pattern, and it is deliberately small - it uses only the standard `javax.jms` API, with nothing MetaFluent-specific beyond the connection factory and the [[Dynamic Data Conventions|Dynamic-Data-Conventions]] used to read messages. Compared with a typical market-data application it is trivial.
 
 This page walks through the class section by section. The code below is the actual example; the complete file, with its imports and the `AppOptions` command-line class, is in the SDK at `examples/src/com/metafluent/examples/simplesub/SimpleSubscriber.java`.
 
