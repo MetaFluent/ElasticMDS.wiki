@@ -105,6 +105,30 @@ The result: one deployment serves demanding low-latency consumers and slower one
 
 ---
 
+## Isolating access by deployment topology
+
+Orchestration in Elastic MDS is **network-aware**. Every content request carries the network identity of the client that made it, and orchestration only assigns that request to a tier the client can actually reach. It never routes content to a resource on a network the client has no path to - instead it delivers everything the client needs, whether sourced directly or derived through computation, out through whatever tier *is* reachable to them.
+
+That single behavior turns ordinary network segmentation - which large enterprises do anyway - into a tool for both **isolation** and **cost attribution**.
+
+There is one active orchestration coordinator for the whole cluster: a single point of *control*, not a single point of failure - it can run a hot standby that takes over exactly like the other functional services above. It sees the entire deployment, but it applies a **separate policy to each tier**, and it delivers to each tier only where clients can reach it.
+
+### A business unit's own isolated slice
+
+Give a business unit its own client network and its own projector tier, and home the data tier, the control network, and other business units' networks **off** that network. Because orchestration delivers content only where the client can reach it, the business unit still receives everything it subscribes to - raw and derived alike - routed out to its own projector tier. That tier is the only bridge onto the business unit's network, and it is a one-way *delivery* path, not a way in.
+
+The security payoff is **containment by construction**. A bad actor who compromises an application or a host on the business unit's network is confined to it: the data tier, the control plane, and every other business unit sit on networks that segment has no route to - there is nothing to pivot to. You get full function on the business unit's network without ever exposing the sensitive tiers, or the other business units, to it.
+
+### A cost boundary, too
+
+The projector tier is also the **compute node** for that business unit, which makes it the natural place to account for cost. Because the coordinator applies a distinct policy per tier, a business unit's projector tier can be made [scalable](#auto-scaling) and grow or shrink under a policy of its own - how many projectors, and how aggressively they scale. The business unit sets its own capacity envelope and owns the spend, independent of the data tier and of every other business unit's tier.
+
+*(The projector tier is a compute node you can shape further - with derived content, and in time libraries of your own. Those capabilities deepen this model and are documented as they land.)*
+
+How you actually draw these boundaries - segmented networks and per-network reachability - is covered in [[Deployment: Advanced|Deployment-Advanced]].
+
+---
+
 ## Component state
 
 Every component - and each constituent inside it - reports an operational **state** that says where it is in its lifecycle: starting up, healthy, degraded, or failed. A container's state is the **worst** of its constituents' states, so a container is `FULLY_OPERATIONAL` only when all of its parts are.

@@ -40,6 +40,8 @@ There are two modes, and most deployments want the first.
 
 Segmentation is **opt-in**: it engages only when you set the `*_NETWORKS` variables. Set nothing and the cluster runs flat and wide-open. Reach for segmentation only when a concrete requirement - isolation, multiple client networks, external routability - asks for it.
 
+Segmentation is also more than plumbing: because orchestration delivers content only where a client can reach it, network boundaries become **isolation and cost boundaries** around a business unit. See [[Architecture: Advanced#isolating-access-by-deployment-topology|Isolating access by deployment topology]] for the model; this page is how you build it.
+
 ---
 
 ## Segmenting a deployment
