@@ -16,7 +16,7 @@ The provider and the example applications ship in the **MetaFluent JMS SDK** (`j
 git clone --depth 1 git@github.com:MetaFluent/jms-sdk.git
 ```
 
-To use a specific release, clone its tag instead - for example `-b RELEASE-v6.0.0`. Release tagging conventions are described in [[Release Notes & Compatibility|Release-Notes]].
+To use a specific release, clone its tag instead - for example `-b RELEASE-v6.0.0`. Release tags follow the `RELEASE-v<major>.<minor>.<patch>` convention.
 
 The SDK contains:
 

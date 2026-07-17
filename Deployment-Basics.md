@@ -140,6 +140,8 @@ scripts/config-merge --upgrade . --upstream <release-ref>
 
 `config-merge --upgrade` fetches the upstream release and performs an interactive three-way merge into your project - preserving your edits while folding in new or changed upstream configuration, and refreshing the build-generated `scripts/`. It does the `git` fetch and applies the result for you; you review what it proposes. `--upstream` names the release to reconcile against. If you bake, re-bake afterwards.
 
+Each deployment project ships the **release notes** for the version it delivers - what changed and any compatibility notes - in the project repository. Check them before taking an upgrade.
+
 ---
 
 ## Where to go next

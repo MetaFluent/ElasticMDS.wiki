@@ -40,4 +40,3 @@
 **Reference**
 - [[REST API|REST-API]]
 - [[Log Message Reference|Log-Message-Reference]]
-- [[Release Notes & Compatibility|Release-Notes]]
