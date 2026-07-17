@@ -3,6 +3,7 @@
 [[Home]]
 
 **Getting Started**
+- [[How to Read This Guide|How-to-Read]]
 - [[Quick Start|Quick-Start]]
 
 **Concepts**

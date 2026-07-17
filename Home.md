@@ -11,6 +11,8 @@ Elastic MDS is built on the **StreamLens** integration framework.
 
 ## Start here
 
+**You don't have to read all of this - the guide has a short, role-specific path for each kind of reader.** See [[How to Read This Guide|How-to-Read]] to find yours. The quick version:
+
 - **Evaluating?** [[Quick Start|Quick-Start]] - stand up a consolidated deployment with a simulator and watch data flow.
 - **Architect?** [[Architecture: Basics|Architecture-Basics]], then [[Architecture: Advanced|Architecture-Advanced]].
 - **Building an application?** [[JMS|Develop-JMS]] or [[JDBC|Develop-JDBC]].
