@@ -1,6 +1,6 @@
 # Architecture: Advanced
 
-Advanced topics for architects and operators, beyond the [[Architecture: Basics|Architecture-Basics]] mental model. It covers how the system is deployed, how it stays available and handles load, and how components report their health.
+Advanced topics for architects and operators, beyond the [[Architecture: Basics|Architecture-Basics]] mental model. It covers how the system is deployed, how it stays available, and how it handles load.
 
 **Audience:** Architect, Operator.
 
@@ -77,7 +77,7 @@ Every instance reports its **role** over the gateway - `ACTIVE`, `STANDBY`, or `
 curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,role,state"
 ```
 
-`role` is distinct from `state`: `state` is the instance's operational health (is it working), while `role` is its active/standby standing (is it the one serving). During a failover you would see a `STANDBY` instance become `ACTIVE`. Watching these is covered in [[Operations: Monitoring & Diagnostics|Operations-Monitoring]].
+`role` is distinct from `state`: `state` is the instance's operational health (is it working - the state model is in [[Architecture: Basics|Architecture-Basics]]), while `role` is its active/standby standing (is it the one serving). During a failover you would see a `STANDBY` instance become `ACTIVE`. Watching these is covered in [[Operations: Monitoring & Diagnostics|Operations-Monitoring]].
 
 ---
 
@@ -126,38 +126,6 @@ The projector tier is also the **compute node** for that business unit, which ma
 *(The projector tier is a compute node you can shape further - with derived content, and in time libraries of your own. Those capabilities deepen this model and are documented as they land.)*
 
 How you actually draw these boundaries - segmented networks and per-network reachability - is covered in [[Deployment: Advanced|Deployment-Advanced]].
-
----
-
-## Component state
-
-Every component - and each constituent inside it - reports an operational **state** that says where it is in its lifecycle: starting up, healthy, degraded, or failed. A container's state is the **worst** of its constituents' states, so a container is `FULLY_OPERATIONAL` only when all of its parts are.
-
-A component moves through two phases:
-
-- **Startup** - `INITIALIZING` (acquiring resources and connections) to `RESOURCE_COMPLETE` (ready) to `FULLY_OPERATIONAL`. A startup that cannot complete ends in `INITIALIZATION_ERROR`.
-- **Runtime** - from `FULLY_OPERATIONAL`, a component may become `STRESSED` (degraded but still serving) or `RECOVERING` (restoring a resource it lost), returning to `FULLY_OPERATIONAL` once it clears. An unrecoverable runtime failure ends in `NON_FUNCTIONAL`.
-
-```mermaid
-stateDiagram-v2
-  [*] --> INITIALIZING : component created
-
-  INITIALIZING --> RESOURCE_COMPLETE : resources acquired / connected
-  INITIALIZING --> INITIALIZATION_ERROR : startup failed
-  RESOURCE_COMPLETE --> FULLY_OPERATIONAL : activated
-
-  FULLY_OPERATIONAL --> STRESSED : degraded, still serving
-  STRESSED --> RECOVERING : restoring a resource
-  RECOVERING --> FULLY_OPERATIONAL : resource restored
-  FULLY_OPERATIONAL --> NON_FUNCTIONAL : irrecoverable failure
-  STRESSED --> NON_FUNCTIONAL : irrecoverable failure
-  RECOVERING --> NON_FUNCTIONAL : irrecoverable failure
-
-  INITIALIZATION_ERROR --> [*]
-  NON_FUNCTIONAL --> [*]
-```
-
-You read these states on a running system over the gateway - see [[Operations: Monitoring & Diagnostics|Operations-Monitoring]].
 
 ---
 

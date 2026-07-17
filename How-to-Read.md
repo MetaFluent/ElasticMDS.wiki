@@ -50,8 +50,8 @@ The [[REST API|REST-API]] is the **control and management interface** behind the
 
 You decide the topology, how resilient it must be, how it is networked, and how it is secured.
 
-1. [[Architecture: Basics|Architecture-Basics]] - the core model: services, adapters, projectors, the control plane.
-2. [[Architecture: Advanced|Architecture-Advanced]] - the deployment topologies, active/standby, auto-scaling, slow-consumer protection, and the component-state model.
+1. [[Architecture: Basics|Architecture-Basics]] - the core model: services, adapters, projectors, the control plane, and the component-state lifecycle.
+2. [[Architecture: Advanced|Architecture-Advanced]] - the deployment topologies, active/standby, auto-scaling, slow-consumer protection, and topology-based isolation.
 3. [[Deployment: Basics|Deployment-Basics]] then [[Deployment: Advanced|Deployment-Advanced]] - the deployment model, and the networking that decides whether clients can reach it (bind vs advertise, flat vs segmented, substrate by substrate).
 4. [[Security & Entitlements|Security]] - the security surfaces and the entitlements (authorization) framework.
 

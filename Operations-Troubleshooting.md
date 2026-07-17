@@ -155,7 +155,7 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,system"
 
 **How do I turn up logging for one component?** `PATCH` its log level, and set it back when you are done ([[REST API#controlling-the-running-system|REST API]]).
 
-**Is `RECOVERING` an error?** No - the component lost a resource and is restoring it; it clears on its own. The only terminal states are `INITIALIZATION_ERROR` and `NON_FUNCTIONAL` ([[Architecture: Advanced|Architecture-Advanced]]).
+**Is `RECOVERING` an error?** No - the component lost a resource and is restoring it; it clears on its own. The only terminal states are `INITIALIZATION_ERROR` and `NON_FUNCTIONAL` ([[Architecture: Basics|Architecture-Basics]]).
 
 **What does active/standby failover look like?** A standby is hot; on failover its `role` flips from `STANDBY` to `ACTIVE` in seconds and it takes over ([[Architecture: Advanced|Architecture-Advanced]]).
 

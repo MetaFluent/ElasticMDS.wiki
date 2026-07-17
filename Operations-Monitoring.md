@@ -67,7 +67,7 @@ Here `Projector` is the one to chase; the rest are fine. Each `state` is one of:
 | `INITIALIZATION_ERROR` | failed to start |
 | `NON_FUNCTIONAL` | failed at runtime |
 
-A container reports the **worst** of its constituents' states, so the roll-up is `FULLY_OPERATIONAL` only when every constituent is. Constituents can themselves contain constituents, so a broken one may be a level down - follow the same `/constituents` path into it. The lifecycle these states move through is shown in [[Architecture: Advanced|Architecture-Advanced]].
+A container reports the **worst** of its constituents' states, so the roll-up is `FULLY_OPERATIONAL` only when every constituent is. Constituents can themselves contain constituents, so a broken one may be a level down - follow the same `/constituents` path into it. The lifecycle these states move through is shown in [[Architecture: Basics|Architecture-Basics]].
 
 ---
 

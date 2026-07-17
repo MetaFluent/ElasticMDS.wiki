@@ -63,6 +63,38 @@ The [[Quick Start|Quick-Start]] exercised this path: the sample subscriber opene
 
 ---
 
+## Component state
+
+Every component - and each constituent inside it - reports an operational **state** that says where it is in its lifecycle: starting up, healthy, degraded, or failed. A container's state is the **worst** of its constituents' states, so a container is `FULLY_OPERATIONAL` only when all of its parts are.
+
+A component moves through two phases:
+
+- **Startup** - `INITIALIZING` (acquiring resources and connections) to `RESOURCE_COMPLETE` (ready) to `FULLY_OPERATIONAL`. A startup that cannot complete ends in `INITIALIZATION_ERROR`.
+- **Runtime** - from `FULLY_OPERATIONAL`, a component may become `STRESSED` (degraded but still serving) or `RECOVERING` (restoring a resource it lost), returning to `FULLY_OPERATIONAL` once it clears. An unrecoverable runtime failure ends in `NON_FUNCTIONAL`.
+
+```mermaid
+stateDiagram-v2
+  [*] --> INITIALIZING : component created
+
+  INITIALIZING --> RESOURCE_COMPLETE : resources acquired / connected
+  INITIALIZING --> INITIALIZATION_ERROR : startup failed
+  RESOURCE_COMPLETE --> FULLY_OPERATIONAL : activated
+
+  FULLY_OPERATIONAL --> STRESSED : degraded, still serving
+  STRESSED --> RECOVERING : restoring a resource
+  RECOVERING --> FULLY_OPERATIONAL : resource restored
+  FULLY_OPERATIONAL --> NON_FUNCTIONAL : irrecoverable failure
+  STRESSED --> NON_FUNCTIONAL : irrecoverable failure
+  RECOVERING --> NON_FUNCTIONAL : irrecoverable failure
+
+  INITIALIZATION_ERROR --> [*]
+  NON_FUNCTIONAL --> [*]
+```
+
+You read these states on a running system over the gateway - see [[Operations: Monitoring & Diagnostics|Operations-Monitoring]]. How redundant instances layer an active/standby **role** on top of this state is covered in [[Architecture: Advanced|Architecture-Advanced]].
+
+---
+
 ## Standard interfaces, existing skills
 
 Content is accessed through the industry standards - **JMS, JDBC, and SQL** (the query language is a subset of **SQL-92**). The deployment is monitored and controlled over a standard **REST** API. A developer who knows those already knows how to work against Elastic MDS.
