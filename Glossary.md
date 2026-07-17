@@ -8,7 +8,7 @@ Definitions of the terms used across this documentation. Each term is defined on
 
 **API gateway** - The deployment's REST control surface. It aggregates every component in a deployment so that a single request can read state or statistics from across the system. It is addressed by the convention name `mf-api-gateway`. See [[Operations: Monitoring & Diagnostics|Operations-Monitoring]].
 
-**Composition** - A Docker Compose recipe that runs a set of Elastic MDS images together as one deployment on a single host - for example, the `consolidated` composition used in the [[Quick Start|Quick-Start]]. A composition is an evaluation and demonstration convenience, not a production deployment. See [[Deployment: Basics|Deployment-Basics]].
+**Composition** - A Docker Compose recipe that wires a set of Elastic MDS images together into a running deployment - for example, the `consolidated` composition used in the [[Quick Start|Quick-Start]]. Compositions are **worked templates** for the deployment shapes: ideal for development, evaluation, and single-host lab or on-premises use, and a starting point you adapt. Production at scale runs the same service catalog on **Kubernetes**. See [[Deployment: Basics|Deployment-Basics]] and [[Deployment: Advanced|Deployment-Advanced]].
 
 **Content** - The data Elastic MDS delivers to applications, whether real-time (continuously updating) or static. Content is represented as tables of fields; each unit of content is identified so that an application can request it and the platform can locate and deliver it.
 
