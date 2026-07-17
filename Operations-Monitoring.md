@@ -131,6 +131,43 @@ curl -s "http://mf-api-gateway:9090/api/push-distribution-server/v1/*/shards/"
 
 ---
 
+## Component versions
+
+To confirm exactly which build of each component is deployed - after an upgrade, or to check that every container is on the same version - query the `osgi-bootstrap` API. Every component is an OSGi bundle with a `name`, a `version`, and a `state`; the `bundleName` parameter is a regex (`.*` for all).
+
+**What is running in a container.** List every component and its version:
+
+```
+curl -s "http://mf-api-gateway:9090/api/osgi-bootstrap/v1/*/bundles?bundleName=.*"
+```
+
+```json
+[[
+  { "name": "com.metafluent.blueprint.rtc.session.server.tcpip", "version": "6.3.0", "state": "ACTIVE" },
+  { "name": "com.metafluent.application.state",                  "version": "1.4.0", "state": "ACTIVE" }
+]]
+```
+
+Each result set (one inner array) is one container. To pin to a single container, address its `osgi-bootstrap` instance by id - the ids come from `.../osgi-bootstrap/v1/*/ID`, and are the bootstrap instance's own, *not* the application-state `systemID`:
+
+```
+curl -s "http://mf-api-gateway:9090/api/osgi-bootstrap/v1/<id>/bundles?bundleName=.*"
+```
+
+**What version of a component is deployed system-wide.** Narrow `bundleName` to the component and let `*` sweep every container - so you can confirm they all match, or catch one that has drifted:
+
+```
+curl -s "http://mf-api-gateway:9090/api/osgi-bootstrap/v1/*/bundles?bundleName=com.metafluent.blueprint.rtc.session.server.tcpip"
+```
+
+```json
+[[ { "name": "com.metafluent.blueprint.rtc.session.server.tcpip", "version": "6.3.0", "state": "ACTIVE" } ]]
+```
+
+If different containers report different versions for the same component, the deployment is not uniformly upgraded.
+
+---
+
 ## Logs
 
 Two ways in:
