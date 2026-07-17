@@ -8,9 +8,9 @@ This builds on [[Configuration: Basics|Configuration-Basics]]. Basics covers set
 
 ## How a deployment's configuration is assembled
 
-Every component ships with **self-contained defaults**, so it runs without configuration. A deployment then adjusts those defaults through its **`deployment.properties`** - the single operator entry point. Two things happen there: individual settings are given values, and **modes** are selected. Values can reference the environment, so one set of files adapts to each host.
+Every component ships with **self-contained defaults**, so in most cases it runs without configuration. A deployment then adjusts those defaults through its **`deployment.properties`** - the single operator entry point. Two things happen there: individual settings are given values, and **modes** are selected.
 
-The effective value of any setting is therefore the shipped **default**, unless `deployment.properties` (or a selected mode) overrides it, with any `$(...)` environment references resolved at startup. The self-report always shows the `default` and the resolved `actual` side by side, so you can see exactly which won.
+The effective value of any setting is therefore the shipped **default**, unless `deployment.properties` (or a selected mode) overrides it. Those overrides are operator-authored, and each can be a literal value or an [environment-variable reference](#environment-variable-substitution) resolved at startup. The self-report always shows the `default` and the resolved `actual` side by side, so you can see exactly which won.
 
 ---
 
@@ -32,13 +32,22 @@ com.metafluent.blueprint.bootstrap.applicationConfig.includePaths=\
     $(METAFLUENT_CONFIG_OVERRIDES)/.../session-authn/none.properties
 ```
 
-To change a mode, point its line at the other option - here, swap `session-authn/none.properties` for `session-authn/dacs.properties`. A deployment typically has several mode groups (client authentication, whether the API gateway is enabled, and so on). [[Configuration: Basics|Configuration-Basics]] walks the DACS choice through as a worked example.
+To change a mode, point its line at the other option. Selecting DACS changes only the last line:
+
+```
+com.metafluent.blueprint.bootstrap.applicationConfig.includePaths=\
+    $(METAFLUENT_CONFIG_OVERRIDES)/mf-session.properties,\
+    $(METAFLUENT_CONFIG_OVERRIDES)/.../api-gateway/on.properties,\
+    $(METAFLUENT_CONFIG_OVERRIDES)/.../session-authn/dacs.properties
+```
+
+A deployment typically has several mode groups (client authentication, whether the API gateway is enabled, and so on). [[Configuration: Basics|Configuration-Basics]] walks the DACS choice through as a worked example.
 
 ---
 
 ## Environment-variable substitution
 
-So that one deployment adapts to each host and site without editing files per machine, values may reference **environment variables**:
+So that one deployable image adapts to a deployment without editing files per machine, values may reference **environment variables**:
 
 - `$(NAME)` - the value of `NAME`.
 - `$(NAME:default)` - the value of `NAME`, or `default` if it is not set.
