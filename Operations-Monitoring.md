@@ -135,6 +135,8 @@ curl -s "http://mf-api-gateway:9090/api/push-distribution-server/v1/*/shards/"
 
 To confirm exactly which build of each component is deployed - after an upgrade, or to check that every container is on the same version - query the `osgi-bootstrap` API. Every component is an OSGi bundle with a `name`, a `version`, and a `state`; the `bundleName` parameter is a regex (`.*` for all).
 
+> **Availability.** `osgi-bootstrap` is present wherever the deployment is **bootstrapped** - the normal container deployment. A bare development launch without the bootstrap layer (for example, running from an IDE) has no `osgi-bootstrap` in the catalog, so there is nothing to query for versions there.
+
 **What is running in a container.** List every component and its version:
 
 ```
