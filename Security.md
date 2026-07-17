@@ -88,7 +88,7 @@ Within a deployment the services communicate over the deployment's trusted netwo
 
 ## Deployment secrets
 
-The credentials and other secrets a deployment needs - DACS connection settings, and token and single-sign-on configuration - are supplied through the deployment's configuration resources and environment variables, and are kept **out of source control**. See [[Configuration: Basics|Configuration-Basics]] and [[Deployment: Basics|Deployment-Basics]].
+Some deployment settings are genuine secrets - for example the **database username and password** a content adapter uses to connect to its source, such as the RDBMS adapter's JDBC credentials. Secrets like these are supplied through the deployment's configuration and environment variables, and must be kept **out of source control**. See [[Configuration: Basics|Configuration-Basics]] and [[Deployment: Basics|Deployment-Basics]].
 
 ---
 
