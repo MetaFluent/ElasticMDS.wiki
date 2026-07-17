@@ -41,7 +41,7 @@ Only three things actually differ when you operate one versus another:
 - **Whether services are redundant.** A redundant deployment runs active/standby pairs (below); those show up as two same-named instances, one `ACTIVE` and one `STANDBY`. **Not every deployment is redundant** - many run a single instance of each service.
 - **Whether the projector tier scales** - a scalable topology adds and removes projector replicas through `mf-dcm`.
 
-Choosing a topology is covered in [[Deployment: Basics|Deployment-Basics]].
+Choosing a topology is covered in [[Deployment: Basics|Deployment-Basics]]; how to network and deploy each shape - flat vs segmented, bind vs advertise, and the substrate-by-substrate recipes - is in [[Deployment: Advanced|Deployment-Advanced]].
 
 ---
 
