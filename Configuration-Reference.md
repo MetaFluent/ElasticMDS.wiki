@@ -5,7 +5,7 @@ This is a reference you get **from the product**, not one this guide ships. Elas
 - the **annotated properties files** baked into each image, which explain what every setting *means*, and
 - the **live self-report** over the gateway, which shows what every setting is *set to*.
 
-[[Configuration: Basics|Configuration-Basics]] covers setting values and the on-disk reports; [[Configuration: Advanced|Configuration-Advanced]] covers how a final value is assembled. This page is those two references and how to read them.
+[[Configuration: Basics|Configuration-Basics]] covers setting values and the on-disk reports; [[Configuration: Advanced|Configuration-Advanced]] covers how a final value is assembled. This page is those two forms of the reference and how to read them.
 
 **Audience:** Administrator, Operator.
 
@@ -94,9 +94,9 @@ The self-report uses this same split, which is what makes the two references lin
 
 ---
 
-## Generate a live configuration reference
+## Generate a live configuration report
 
-The annotated files tell you what settings mean; the **`config` API** tells you what they are currently **set to**. One call dumps every setting in effect across every component, each with its default and resolved value, version-stamped - a complete, live reference for the deployment. Save it as an artifact for the release:
+The annotated files tell you what settings mean; the **`config` API** tells you what they are currently **set to**. One call dumps every setting in effect across every component, each with its default and resolved value, version-stamped - a complete, live report of the deployment's configuration. Save it as an artifact for the release:
 
 ```
 curl -s "http://mf-api-gateway:9090/api/config/v1/*/fullProperties?bundleName=.*" \
