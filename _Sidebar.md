@@ -5,6 +5,7 @@
 **Getting Started**
 - [[How to Read This Guide|How-to-Read]]
 - [[Quick Start|Quick-Start]]
+- [[What's New in Elastic MDS|Whats-New]]
 
 **Concepts**
 - [[Architecture: Basics|Architecture-Basics]]
