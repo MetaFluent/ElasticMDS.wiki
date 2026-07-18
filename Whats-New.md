@@ -5,23 +5,18 @@ platform you already run.
 
 **Audience:** existing MetaFluent v5 customers.
 
-Compatibility is the starting point, not a feature: **v5 application code is fully compatible and
-runs unchanged.** Nothing below requires you to rewrite an application to adopt it. Where a new
-capability does touch application code, the change is small and opt-in; where it does not, it is a
-property of the platform your existing applications inherit. The v5 compatibility details are in
+**v5 application code is fully compatible and runs unchanged.** The v5 compatibility details are in
 [[JMS Application Development#compatibility-with-v5|Develop-JMS]].
-
-Three areas are worth an architect's attention.
 
 ---
 
-## 1. Automatic slow-consumer management
+## Automatic slow-consumer management
 
 A distribution server fans the same updates out to many independent consumer connections. When one
 consumer - its application, its network, or a downstream system - cannot keep pace, its unread data
 backs up on the server and, left unmanaged, degrades delivery for the other consumers sharing that
-server. Elastic MDS manages this **automatically**, and it does so from within the standard
-distribution infrastructure:
+server. Elastic MDS manages this **automatically**, within the standard distribution
+infrastructure:
 
 - **No code changes.** Slow-consumer handling is a property of the platform. Applications adopt it
   by doing nothing.
@@ -33,9 +28,9 @@ distribution infrastructure:
 The protection is **multi-level**. The platform continuously profiles each consumer connection and
 responds in order of least disruption first:
 
-- **Redistribute before conflate.** Where it can, the platform first rebalances which server
-  handles a connection, or **splits** a consumer's stream across additional shards so it is served
-  within capacity. This mitigation is transparent and carries **no data loss**.
+- **Split before conflate.** Where it can, the platform first **splits** a consumer's stream across
+  additional shards, spreading the load so the consumer is served within capacity. This mitigation
+  is transparent and carries **no data loss**.
 - **Conflate only when it must.** A connection that still cannot sustain the offered rate has
   **conflation** engaged for that connection alone: updates arriving in a short window are coalesced
   into a single update carrying the current value. The slow consumer receives fewer messages but
@@ -47,7 +42,7 @@ described in [[Architecture: Advanced#slow-consumer-protection-and-auto-conflati
 
 ---
 
-## 2. JMS selectors
+## JMS selectors
 
 Elastic MDS implements the JMS message **selector** for content subscriptions. A subscription can
 carry a selector that controls what the application receives, so an application sees **only the
@@ -56,8 +51,8 @@ client.
 
 - **A very minor application change.** Adopting a selector is a single string passed when the
   subscriber is created; the rest of the application is unchanged.
-- **Selectors work under the v5 context.** You do not have to move to the new MarketData context to
-  use them - a v5 application on `com.metafluent.jms_context.mds` can adopt selectors on their own.
+- **Selectors work under the v5 context.** A v5 application on `com.metafluent.jms_context.mds` can
+  adopt them without moving to the new MarketData context.
 
 A selector does more than choose fields - it can rename a field with `AS`, compute a derived field
 from an expression, and constrain the update stream with a `WHERE` clause so an update is delivered
@@ -66,20 +61,20 @@ only when a condition holds. The full grammar and examples are in
 
 ---
 
-## 3. System-wide monitoring and control
+## System-wide monitoring and control
 
 Elastic MDS gives an operator a **centralized, fine-grained line of sight to the entire
-deployment** from a single vantage point, regardless of how many containers the deployment spreads
-across. Every component reports its health, role, and live statistics through one API surface, and
-the same view drives both a dashboard and direct programmatic access:
+deployment**, regardless of how many containers it spreads across. Each component reports its
+health, role, and live statistics through one API surface, which drives both a dashboard and direct
+programmatic access:
 
-- **REST API.** Every operational query - component health, active/standby roles, shard and
-  consumer statistics, whether conflation is currently engaged on a connection - is available over
-  a standard REST interface, addressed through the API gateway. It is the control and observation
-  interface for the whole cluster and the foundation the other tooling is built on. See
+- **REST API.** Each operational query - component health, active/standby roles, shard and consumer
+  statistics, whether conflation is currently engaged on a connection - is available over a standard
+  REST interface, addressed through the API gateway. It is the control and observation interface for
+  the whole cluster, and the dashboard is built on it. See
   [[Monitoring & Diagnostics|Operations-Monitoring]] and the [[REST API|REST-API]] reference.
-- **Dashboard.** A graphical [[Dashboard]] presents the same system-wide state visually for
-  operators who want an at-a-glance view rather than issuing queries directly.
+- **Dashboard.** A graphical [[Dashboard]] presents the same system-wide state visually, for
+  operators who prefer that to issuing queries directly.
 
 REST is a management and control interface, not a content-access path; applications continue to
 consume content over JMS, JDBC, and SQL.
