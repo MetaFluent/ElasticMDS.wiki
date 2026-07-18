@@ -7,10 +7,11 @@ Use it to answer "which image do I run for X."
 
 Every image is published to the GitHub Container Registry under `ghcr.io/metafluent`, and each is
 operated through a corresponding `deploy-mf-*` deployment project - the unit you clone, configure,
-and run. How to authenticate to the registry, configure an image, and (optionally) bake a
-configured image are covered in [Deployment: Basics](Deployment-Basics); how images are arranged
-into a running cluster is covered in [Architecture: Advanced](Architecture-Advanced) and the
-Deployment pages. Images are referenced by the `stable` tag.
+and run. The **Deploy project** column links to each project's repository. How to authenticate to
+the registry, configure an image, and (optionally) bake a configured image are covered in
+[Deployment: Basics](Deployment-Basics); how images are arranged into a running cluster is covered
+in [Architecture: Advanced](Architecture-Advanced) and the Deployment pages. Images are referenced
+by the `stable` tag.
 
 ---
 
@@ -21,10 +22,10 @@ uses the consolidated image that packages them together.
 
 | Image | What it is / includes | Deploy project |
 |-------|-----------------------|----------------|
-| `mf-session` | Terminates and authenticates client connections and issues the session identity the other services trust. | `deploy-mf-session` |
-| `mf-sql` | Serves SQL (relational) queries over the client protocol. | `deploy-mf-sql` |
-| `mf-pubsub` | Serves publish/subscribe (topic) subscriptions over the client protocol. | `deploy-mf-pubsub` |
-| `mf-core-srvcs` | The session, SQL, and pub/sub services plus the orchestration coordinator, packaged in a single container - the consolidated alternative to running them separately. | `deploy-mf-core-srvcs` |
+| `mf-session` | Terminates and authenticates client connections and issues the session identity the other services trust. | [`deploy-mf-session`](https://github.com/MetaFluent/deploy-mf-session) |
+| `mf-sql` | Serves SQL (relational) queries over the client protocol. | [`deploy-mf-sql`](https://github.com/MetaFluent/deploy-mf-sql) |
+| `mf-pubsub` | Serves publish/subscribe (topic) subscriptions over the client protocol. | [`deploy-mf-pubsub`](https://github.com/MetaFluent/deploy-mf-pubsub) |
+| `mf-core-srvcs` | The session, SQL, and pub/sub services plus the orchestration coordinator, packaged in a single container - the consolidated alternative to running them separately. | [`deploy-mf-core-srvcs`](https://github.com/MetaFluent/deploy-mf-core-srvcs) |
 
 ---
 
@@ -37,22 +38,22 @@ one kind of source; a deployment runs the projectors it needs.
 
 | Image | What it is / includes | Deploy project |
 |-------|-----------------------|----------------|
-| `mf-projector-eta` | Sources a Refinitiv ETA (Elektron Transport API) feed. | `deploy-mf-projector-eta` |
-| `mf-projector-mama` | Sources OpenMAMA-bridged feeds (for example RDF-RMDS). The native bridge libraries are licensed and supplied by the operator, not baked into the image. | `deploy-mf-projector-mama` |
-| `mf-projector-mds` | The ETA and MAMA adapters combined in a single image. | `deploy-mf-projector-mds` |
+| `mf-projector-eta` | Sources a Refinitiv ETA (Elektron Transport API) feed. | [`deploy-mf-projector-eta`](https://github.com/MetaFluent/deploy-mf-projector-eta) |
+| `mf-projector-mama` | Sources OpenMAMA-bridged feeds (for example RDF-RMDS). The native bridge libraries are licensed and supplied by the operator, not baked into the image. | [`deploy-mf-projector-mama`](https://github.com/MetaFluent/deploy-mf-projector-mama) |
+| `mf-projector-mds` | The ETA and MAMA adapters combined in a single image. | [`deploy-mf-projector-mds`](https://github.com/MetaFluent/deploy-mf-projector-mds) |
 
 ### Reference data
 
 | Image | What it is / includes | Deploy project |
 |-------|-----------------------|----------------|
-| `mf-projector-rdbms` | Exposes tables from any JDBC-compliant relational database as content. The JDBC driver is supplied by the operator. | `deploy-mf-projector-rdbms` |
+| `mf-projector-rdbms` | Exposes tables from any JDBC-compliant relational database as content. The JDBC driver is supplied by the operator. | [`deploy-mf-projector-rdbms`](https://github.com/MetaFluent/deploy-mf-projector-rdbms) |
 | `mf-projector-socrata` _(forthcoming)_ | Exposes datasets from a Socrata open-data platform as content. | _(forthcoming)_ |
 
 ### Computed content
 
 | Image | What it is / includes | Deploy project |
 |-------|-----------------------|----------------|
-| `mf-projector-compute` | Derives computed and interpolated content from other projectors' output, rather than sourcing an external feed. Customizable with different computation libraries. | `deploy-mf-projector-compute` |
+| `mf-projector-compute` | Derives computed and interpolated content from other projectors' output, rather than sourcing an external feed. Customizable with different computation libraries. | [`deploy-mf-projector-compute`](https://github.com/MetaFluent/deploy-mf-projector-compute) |
 
 ---
 
@@ -63,9 +64,9 @@ manager carries the decisions out on the underlying platform.
 
 | Image | What it is / includes | Deploy project |
 |-------|-----------------------|----------------|
-| `mf-orchestration` | Makes the placement, rebalancing, and scale decisions for the projector tier. | `deploy-mf-orchestration` |
-| `mf-dcm` | Carries out orchestration's decisions on Docker / Docker Compose (starts and stops projector containers). | `deploy-mf-dcm` |
-| `mf-k8s-cm` | Carries out orchestration's decisions on Kubernetes (starts and stops projector pods). The production choice. | `deploy-mf-k8s-cm` |
+| `mf-orchestration` | Makes the placement, rebalancing, and scale decisions for the projector tier. | [`deploy-mf-orchestration`](https://github.com/MetaFluent/deploy-mf-orchestration) |
+| `mf-dcm` | Carries out orchestration's decisions on Docker / Docker Compose (starts and stops projector containers). | [`deploy-mf-dcm`](https://github.com/MetaFluent/deploy-mf-dcm) |
+| `mf-k8s-cm` | Carries out orchestration's decisions on Kubernetes (starts and stops projector pods). The production choice. | [`deploy-mf-k8s-cm`](https://github.com/MetaFluent/deploy-mf-k8s-cm) |
 
 ---
 
@@ -75,8 +76,8 @@ Cluster-wide services a deployment needs regardless of its content.
 
 | Image | What it is / includes | Deploy project |
 |-------|-----------------------|----------------|
-| `mf-api-gateway` | The cluster's REST entry point; routes each request to the node that owns the endpoint. | `deploy-mf-api-gateway` |
-| `mf-admin` | Configuration storage (ResourceStore), the network registry, and the centralized log service. | `deploy-mf-admin` |
+| `mf-api-gateway` | The cluster's REST entry point; routes each request to the node that owns the endpoint. | [`deploy-mf-api-gateway`](https://github.com/MetaFluent/deploy-mf-api-gateway) |
+| `mf-admin` | Configuration storage (ResourceStore), the network registry, and the centralized log service. | [`deploy-mf-admin`](https://github.com/MetaFluent/deploy-mf-admin) |
 
 ---
 
@@ -86,8 +87,8 @@ Single-container images for evaluation, labs, and small footprints.
 
 | Image | What it is / includes | Deploy project |
 |-------|-----------------------|----------------|
-| `mf-mds-consolidated` | A complete market-data server in one container - session, SQL, pub/sub, push and refresh distribution, orchestration, entitlements, configuration storage, and the ETA/MAMA content adapters. The image the [Quick Start](Quick-Start) runs. | `deploy-mf-mds-consolidated` |
-| `mf-eta-simulator` | A synthetic data source that replays recorded content over the ETA protocol, so a deployment has something to serve without a live feed. | `deploy-mf-eta-simulator` |
+| `mf-mds-consolidated` | A complete market-data server in one container - session, SQL, pub/sub, push and refresh distribution, orchestration, entitlements, configuration storage, and the ETA/MAMA content adapters. The image the [Quick Start](Quick-Start) runs. | [`deploy-mf-mds-consolidated`](https://github.com/MetaFluent/deploy-mf-mds-consolidated) |
+| `mf-eta-simulator` | A synthetic data source that replays recorded content over the ETA protocol, so a deployment has something to serve without a live feed. | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent/deploy-mf-eta-simulator) |
 
 ---
 
