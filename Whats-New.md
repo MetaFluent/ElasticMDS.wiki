@@ -1,9 +1,9 @@
 # What's New in Elastic MDS
 
-This page is for existing MetaFluent v5 users, and architects in particular. It sets out what
-Elastic MDS adds beyond the v5 platform you already run.
+This page is for existing MetaFluent v5 customers. It sets out what Elastic MDS adds beyond the v5
+platform you already run.
 
-**Audience:** Architect, existing MetaFluent v5 user.
+**Audience:** existing MetaFluent v5 customers.
 
 Compatibility is the starting point, not a feature: **v5 application code is fully compatible and
 runs unchanged.** Nothing below requires you to rewrite an application to adopt it. Where a new
