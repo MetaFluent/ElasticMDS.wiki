@@ -55,6 +55,12 @@ one kind of source; a deployment runs the projectors it needs.
 |-------|-----------------------|----------------|
 | `mf-projector-compute` | Derives computed and interpolated content from other projectors' output, rather than sourcing an external feed. Customizable with different computation libraries. | [`deploy-mf-projector-compute`](https://github.com/MetaFluent/deploy-mf-projector-compute) |
 
+The compute projector hosts one or more **computation libraries**. Those available today:
+
+- **`basic`** - elementary utility functions: ripple, timer, and update-tracking fields.
+- **`math`** - mathematical and statistical functions: minimum, maximum, average, weighted moving average, and random.
+- **`interpolation`** - curve interpolation (polynomial, and by index or date), plus ad-hoc expression fields.
+
 ---
 
 ## Control plane and orchestration
@@ -87,7 +93,7 @@ Single-container images for evaluation, labs, and small footprints.
 
 | Image | What it is / includes | Deploy project |
 |-------|-----------------------|----------------|
-| `mf-mds-consolidated` | A complete market-data server in one container - session, SQL, pub/sub, push and refresh distribution, orchestration, entitlements, configuration storage, and the ETA/MAMA content adapters. The image the [Quick Start](Quick-Start) runs. | [`deploy-mf-mds-consolidated`](https://github.com/MetaFluent/deploy-mf-mds-consolidated) |
+| `mf-mds-consolidated` | A complete market-data server in one container - session, SQL, pub/sub, push and refresh distribution, orchestration, entitlements, configuration storage, and the ETA/MAMA content adapters. The image the [Quick Start](Quick-Start) runs, and the place to start evaluating Elastic MDS. | [`deploy-mf-mds-consolidated`](https://github.com/MetaFluent/deploy-mf-mds-consolidated) |
 | `mf-eta-simulator` | A synthetic data source that replays recorded content over the ETA protocol, so a deployment has something to serve without a live feed. | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent/deploy-mf-eta-simulator) |
 
 ---
