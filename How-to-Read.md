@@ -55,7 +55,7 @@ You decide the topology, how resilient it must be, how it is networked, and how 
 3. [[Deployment: Basics|Deployment-Basics]] then [[Deployment: Advanced|Deployment-Advanced]] - the deployment model, and the networking that decides whether clients can reach it (bind vs advertise, flat vs segmented, substrate by substrate).
 4. [[Security & Entitlements|Security]] - the security surfaces and the entitlements (authorization) framework.
 
-The [[REST API|REST-API]] is the control-plane surface if you are integrating monitoring or building tooling around a deployment.
+The [[REST API|REST-API]] is the control-plane to use if you are integrating monitoring or building tooling around a deployment.
 
 ---
 

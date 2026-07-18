@@ -1,6 +1,6 @@
 # REST API
 
-The REST API is Elastic MDS's **control-plane** interface: it reads operational state and statistics from a running deployment, and controls a few runtime settings. It is **not** a content-access interface - applications consume market data through JMS, JDBC, and SQL (see [[JMS Application Development|Develop-JMS]] and [[JDBC Application Development|Develop-JDBC]]). REST is for **monitoring** a deployment and for **building tooling** around it.
+The REST API is Elastic MDS's **control-plane** interface: it reads operational state and statistics from a running deployment, and controls a few runtime settings. REST is for **monitoring** a deployment and for **building tooling** around it.
 
 For most operators, the **[[Dashboard]]** is the recommended way to watch a deployment - it presents these same signals in a browser, live, with no `curl`. This page is for when you want to query a deployment directly, script a check, or integrate it with your own monitoring.
 

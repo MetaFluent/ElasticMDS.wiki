@@ -97,4 +97,4 @@ Some deployment settings are genuine secrets - for example the **database userna
 - [[API Token Administration|API-Token-Administration]] - issuing and managing REST tokens.
 - [[Configuration: Basics|Configuration-Basics]] - selecting the authentication mode.
 - [[Deployment: Basics|Deployment-Basics]] - network placement of the gateway.
-- [[REST API|REST-API]] - the control-plane surface these protections apply to.
+- [[REST API|REST-API]] - the control-plane these protections apply to.
