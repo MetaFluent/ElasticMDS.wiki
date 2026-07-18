@@ -29,8 +29,8 @@ The protection is **multi-level**. The platform continuously profiles each consu
 responds in order of least disruption first:
 
 - **Split before conflate.** Where it can, the platform first **splits** a consumer's stream across
-  additional shards, spreading the load so the consumer is served within capacity. This mitigation
-  is transparent and carries **no data loss**.
+  additional connections, spreading the load so the consumer is served within capacity. This
+  mitigation is transparent and carries **no data loss**.
 - **Conflate only when it must.** A connection that still cannot sustain the offered rate has
   **conflation** engaged for that connection alone: updates arriving in a short window are coalesced
   into a single update carrying the current value. The slow consumer receives fewer messages but
@@ -46,8 +46,8 @@ described in [[Architecture: Advanced#slow-consumer-protection-and-auto-conflati
 
 Elastic MDS implements the JMS message **selector** for content subscriptions. A subscription can
 carry a selector that controls what the application receives, so an application sees **only the
-fields it wants** - which reduces the bandwidth used and the CPU consumed on both the server and the
-client.
+fields it wants** - which reduces the bandwidth consumed, since both image and update messages carry
+fewer fields, and the CPU used on the client.
 
 - **A very minor application change.** Adopting a selector is a single string passed when the
   subscriber is created; the rest of the application is unchanged.
@@ -65,19 +65,16 @@ only when a condition holds. The full grammar and examples are in
 
 Elastic MDS gives an operator a **centralized, fine-grained line of sight to the entire
 deployment**, regardless of how many containers it spreads across. Each component reports its
-health, role, and live statistics through one API surface, which drives both a dashboard and direct
+health, role, and live statistics through one API, which drives both a dashboard and direct
 programmatic access:
 
-- **REST API.** Each operational query - component health, active/standby roles, shard and consumer
-  statistics, whether conflation is currently engaged on a connection - is available over a standard
-  REST interface, addressed through the API gateway. It is the control and observation interface for
-  the whole cluster, and the dashboard is built on it. See
+- **REST API.** Each operational query - component health, active/standby roles, connection and
+  consumer statistics, whether conflation is currently engaged on a connection - is available over a
+  standard REST interface, addressed through the API gateway. It is the control and observation
+  interface for the whole cluster, and the dashboard is built on it. See
   [[Monitoring & Diagnostics|Operations-Monitoring]] and the [[REST API|REST-API]] reference.
 - **Dashboard.** A graphical [[Dashboard]] presents the same system-wide state visually, for
   operators who prefer that to issuing queries directly.
-
-REST is a management and control interface, not a content-access path; applications continue to
-consume content over JMS, JDBC, and SQL.
 
 ---
 
