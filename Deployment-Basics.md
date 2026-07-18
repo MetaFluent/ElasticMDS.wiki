@@ -10,7 +10,7 @@ The [[Quick Start|Quick-Start]] brought a whole system up with a couple of copy-
 
 Three key concepts:
 
-- **Base images.** MetaFluent assembles various combinations of software features into container images and publishes them to the GitHub Container Registry (`ghcr.io`). A base image is **stock and unconfigured** - it contains the software but knows nothing about *your* deployment: your hosts, your data sources, your tuning. It is not meant to be run as-is.
+- **Base images.** MetaFluent assembles various combinations of software features into container images and publishes them to the GitHub Container Registry (`ghcr.io`). A base image is **stock and unconfigured** - it contains the software but knows nothing about *your* deployment: your hosts, your data sources, your tuning. It is not meant to be run as-is. The [Image Catalog](Image-Catalog) lists the available images and what each is for.
 - **Deployment projects.** A deployment project (`deploy-mf-*`) is a Git repository you clone. It holds a **default configuration** for a base image, along with the scripts to operate it; you adapt that configuration for your needs. **This is the unit you operate** - the deployment project is how a stock base image becomes a configured, runnable service.
 - **Compositions.** A composition describes how a set of services is wired together and brought up as a running system. The `docker-compositions/consolidated` recipe the Quick Start used is a **Docker Compose** composition. Compositions are **worked templates** for the deployment topologies - a starting point you adapt for development, evaluation, and single-host use; production at scale runs the same service catalog on **Kubernetes**.
 

@@ -20,6 +20,7 @@
 
 **Deployment**
 - [[Basics|Deployment-Basics]]
+- [[Image Catalog|Image-Catalog]]
 - [[Without Docker|Deployment-Without-Docker]]
 - [[Advanced|Deployment-Advanced]]
 

@@ -18,7 +18,7 @@ Definitions of the terms used across this documentation. Each term is defined on
 
 **Context** - The named context an application selects (the `-context` value, or the `ContextName` property), which determines the topic-naming convention. Applications written for MetaFluent v5 use `com.metafluent.jms_context.mds` and get the v5 `feed.symbol` grammar, unchanged; `MarketData-6.0.0` is an explicit opt-in for generic, schema-qualified addressing. See [[JMS Application Development|Develop-JMS]].
 
-**Deployment project** - A repository that packages the configuration and the `start` / `stop` scripts for running one Elastic MDS image - for example, `deploy-mf-mds-consolidated`. Each deployment project pairs with a corresponding image. See [[Deployment: Basics|Deployment-Basics]].
+**Deployment project** - A repository that packages the configuration and the `start` / `stop` scripts for running one Elastic MDS image - for example, `deploy-mf-mds-consolidated`. Each deployment project pairs with a corresponding image; the [[Image Catalog|Image-Catalog]] lists them. See [[Deployment: Basics|Deployment-Basics]].
 
 **Distribution** - How requested content reaches an application over the wire. Elastic MDS delivers content by push or by refresh (see those entries). See [[Architecture: Advanced|Architecture-Advanced]].
 
