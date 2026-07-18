@@ -56,7 +56,7 @@ one kind of source; a deployment runs the projectors it needs.
 | `mf-projector-compute` | Derives computed and interpolated content from other projectors' output, rather than sourcing an external feed. Customizable with different computation libraries. | [`deploy-mf-projector-compute`](https://github.com/MetaFluent/deploy-mf-projector-compute) |
 
 The compute projector hosts **computation libraries**. The `intrinsic` library is built into the
-base platform and always present; the others are additional. Those available today:
+base platform and always present; the others are additional.
 
 - **`intrinsic`** - the built-in SQL arithmetic and comparison operators: `+`, `-`, `*`, `/`, `=`, `<`, `<=`, `>`, `>=`. Always available as part of the base platform.
 - **`basic`** - elementary utility functions: ripple, timer, and update-tracking fields.
