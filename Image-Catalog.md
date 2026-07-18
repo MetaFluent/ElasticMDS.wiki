@@ -62,6 +62,8 @@ base platform and always present; the others are additional. Those available tod
 - **`basic`** - elementary utility functions: ripple, timer, and update-tracking fields.
 - **`math`** - mathematical and statistical functions: minimum, maximum, average, weighted moving average, and random.
 - **`interpolation`** - curve interpolation (polynomial, and by index or date), plus ad-hoc expression fields.
+- **`dates`** _(forthcoming)_ - date manipulation functions.
+- **`finance`** _(forthcoming)_ - finance-related mathematical functions.
 
 ---
 
