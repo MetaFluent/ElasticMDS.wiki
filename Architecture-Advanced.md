@@ -8,7 +8,7 @@ Advanced topics for architects and operators, beyond the [[Architecture: Basics|
 
 ## Deployment topologies
 
-Elastic MDS runs the **same set of services** in every deployment. What changes is how those services are *packaged* into containers - from all-in-one to one-per-service. These are the three representative topologies; each is the identical service catalog arranged differently.
+Elastic MDS runs the **same set of services** in every deployment. What changes is how those services are *packaged* into containers - from all-in-one to one-per-service. These are the four representative topologies; each is the identical service catalog arranged differently.
 
 ### Consolidated
 
@@ -30,6 +30,14 @@ Elastic MDS runs the **same set of services** in every deployment. What changes 
 
 - Core services (session / pub/sub / SQL) sit together in one container; the **projectors** are a separate, scalable tier that the container manager (`mf-dcm`) fans out to replicas on demand.
 - The arrangement for elastic content ingest - grow and shrink the data tier with load.
+
+### Fixed-capacity, multi-homed
+
+![Fixed-capacity multi-homed topology](./topology-static-multihomed-brand.svg)
+
+- The same building blocks as the scalable topology, but the projector tier is a **fixed pool of MDS servers** set at deployment time - three in the diagram - rather than a tier a container manager grows and shrinks. There is no `mf-dcm` and no auto-scaling.
+- This is the shape an existing JMS deployment already has: a set of interchangeable servers serving the same clients. Core services (session / pub/sub / SQL) and the MDS projectors sit on the same plane across the role networks, and you change capacity by editing the deployment - add or remove a projector - not by policy.
+- The arrangement for a **known, steady workload** where fixed, predictable capacity is preferred over elasticity - and it maps directly onto a team's existing JMS-cluster mental model.
 
 ### From operations, they are the same
 
