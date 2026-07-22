@@ -21,7 +21,7 @@ Elastic MDS runs the **same set of services** in every deployment. What changes 
 
 ![Fixed-capacity multi-homed topology](./topology-static-multihomed-brand.svg)
 
-- The shape an existing JMS deployment already has: a set of interchangeable **servers** serving the same clients. Here core services (session / pub/sub / SQL) and a **fixed pool of MDS projectors** - three in the diagram - sit on the same plane across the role networks.
+- Structured like an existing JMS deployment: a set of interchangeable **servers** serving the same clients. Here core services (session / pub/sub / SQL) and a **fixed pool of MDS projectors** - three in the diagram - sit on the same plane across the role networks.
 - Capacity is **set at deployment time**: you add or remove a projector by editing the deployment, not by policy. There is no container manager and no auto-scaling.
 - The arrangement for a **known, steady workload** where fixed, predictable capacity is preferred over elasticity - and it maps directly onto a team's existing JMS-cluster mental model.
 
@@ -45,7 +45,7 @@ This is the point that matters for running the system: **operationally, the topo
 
 Only three things actually differ when you operate one versus another:
 
-- **How many containers you watch** - one (consolidated) versus many (fine-grained).
+- **How many containers you watch** - a few (aggregated) versus many (fine-grained).
 - **Whether services are redundant.** A redundant deployment runs active/standby pairs (below); those show up as two same-named instances, one `ACTIVE` and one `STANDBY`. **Not every deployment is redundant** - many run a single instance of each service.
 - **Whether the projector tier scales** - a scalable topology adds and removes projector replicas through `mf-dcm`.
 
