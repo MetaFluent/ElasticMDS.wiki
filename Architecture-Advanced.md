@@ -25,19 +25,19 @@ Elastic MDS runs the **same set of services** in every deployment. What changes 
 - Capacity is **set at deployment time**: you add or remove a projector by editing the deployment, not by policy. There is no container manager and no auto-scaling.
 - The arrangement for a **known, steady workload** where fixed, predictable capacity is preferred over elasticity - and it maps directly onto a team's existing JMS-cluster mental model.
 
-### Fine-grained, multi-homed
-
-![Fine-grained multi-homed topology](./topology-finegrained-brand.svg)
-
-- Every service runs in its own container - the most decomposed arrangement - across separate role networks (control, private, client).
-- Maximum isolation, and it lets each service be scaled or made redundant independently. This is what a redundant production cluster looks like.
-
 ### Scalable, multi-homed
 
 ![Scalable multi-homed topology](./topology-scalable-multihomed-brand.svg)
 
 - Core services (session / pub/sub / SQL) sit together in one container; the **projectors** are a separate, scalable tier that the container manager (`mf-dcm`) fans out to replicas on demand.
 - The arrangement for elastic content ingest - grow and shrink the data tier with load.
+
+### Scalable, fine-grained, multi-homed
+
+![Scalable fine-grained multi-homed topology](./topology-finegrained-brand.svg)
+
+- Every service runs in its own container - the most decomposed arrangement - across separate role networks (control, private, client).
+- Maximum isolation, and it lets each service be scaled or made redundant independently. This is what a redundant production cluster looks like.
 
 ### From operations, they are the same
 
