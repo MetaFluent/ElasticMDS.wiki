@@ -1,55 +1,8 @@
 # Architecture: Advanced
 
-Advanced topics for architects and operators, beyond the [[Architecture: Basics|Architecture-Basics]] mental model. It covers how the system is deployed, how it stays available, and how it handles load.
+Advanced topics for architects and operators, beyond the [[Architecture: Basics|Architecture-Basics]] mental model. It covers how the system stays available, how it is deployed, and how it handles load.
 
 **Audience:** Architect, Operator.
-
----
-
-## Deployment topologies
-
-Elastic MDS runs the **same set of services** in every deployment. What changes is how those services are *packaged* into containers - from all-in-one to one-per-service. These are the four representative topologies; each is the identical service catalog arranged differently.
-
-### Consolidated
-
-![Consolidated topology](./topology-consolidated-brand.svg)
-
-- The entire client-facing and control surface collapses into a single container - gateway, session, pub/sub, SQL, push, refresh, and a data-tier projector, all co-resident.
-- Clients reach it through published host ports. The simplest to stand up - ideal for development, labs, and small footprints.
-
-### Fixed-capacity, multi-homed
-
-![Fixed-capacity multi-homed topology](./topology-static-multihomed-brand.svg)
-
-- Structured like an existing JMS deployment: a set of interchangeable **servers** serving the same clients. Here core services (session / pub/sub / SQL) and a **fixed pool of MDS projectors** - three in the diagram - sit on the same plane across the role networks.
-- Capacity is **set at deployment time**: you add or remove a projector by editing the deployment, not by policy. There is no container manager and no auto-scaling.
-- The arrangement for a **known, steady workload** where fixed, predictable capacity is preferred over elasticity - and it maps directly onto a team's existing JMS-cluster mental model.
-
-### Scalable, multi-homed
-
-![Scalable multi-homed topology](./topology-scalable-multihomed-brand.svg)
-
-- Core services (session / pub/sub / SQL) sit together in one container; the **projectors** are a separate, scalable tier that the container manager (`mf-dcm`) fans out to replicas on demand.
-- The arrangement for elastic content ingest - grow and shrink the data tier with load.
-
-### Scalable, fine-grained, multi-homed
-
-![Scalable fine-grained multi-homed topology](./topology-finegrained-brand.svg)
-
-- Every service runs in its own container - the most decomposed arrangement - across separate role networks (control, private, client).
-- Maximum isolation, and it lets each service be scaled or made redundant independently. This is what a redundant production cluster looks like.
-
-### From operations, they are the same
-
-This is the point that matters for running the system: **operationally, the topologies are interchangeable.** They expose the identical service catalog behind the identical gateway API surface, so every query on the [[Operations: Monitoring & Diagnostics|Operations-Monitoring]], [[Operations: Logging|Operations-Logging]], and [[REST API|REST-API]] pages runs unchanged against any of them. Topology is a deployment decision, not an operational one.
-
-Only three things actually differ when you operate one versus another:
-
-- **How many containers you watch** - a few (aggregated) versus many (fine-grained).
-- **Whether services are redundant.** A redundant deployment runs active/standby pairs (below); those show up as two same-named instances, one `ACTIVE` and one `STANDBY`. **Not every deployment is redundant** - many run a single instance of each service.
-- **Whether the projector tier scales** - a scalable topology adds and removes projector replicas through `mf-dcm`.
-
-Choosing a topology is covered in [[Deployment: Basics|Deployment-Basics]]; how to network and deploy each topology - flat vs segmented, bind vs advertise, and the substrate-by-substrate recipes - is in [[Deployment: Advanced|Deployment-Advanced]].
 
 ---
 
@@ -97,7 +50,68 @@ Scaling follows sustained load against each projector's capacity: when utilizati
 
 Auto-scaling works **alongside redundancy, not instead of it**: a topology's configured minimum number of live copies is always maintained regardless of how many projectors are currently running, and scaling applies only to topologies designated **scalable** - fixed-size topologies are unaffected. When, and how aggressively, to scale is governed by a scaling **policy** a deployment can tune or replace.
 
-The container manager has a different implementation per environment: a Docker-based one for **development and lab** use, and a Kubernetes-based one for **production**. Where neither container platform is in use, run at fixed capacity and rely on restart and active/standby for resilience. The scalable topology this applies to is shown under [Deployment topologies](#deployment-topologies); running it is covered in [[Deployment: Advanced|Deployment-Advanced]].
+The container manager has a different implementation per environment: a Docker-based one for **development and lab** use, and a Kubernetes-based one for **production**. Where neither container platform is in use, run at fixed capacity and rely on restart and active/standby for resilience. The scalable topologies this applies to are shown under [Deployment topologies](#deployment-topologies); running them is covered in [[Deployment: Advanced|Deployment-Advanced]].
+
+---
+
+## Deployment topologies
+
+Elastic MDS runs the **same set of services** in every deployment. What changes is how those services are *packaged* into containers - from all-in-one to one-per-service - and how much redundancy and elasticity they carry. These are six representative topologies, ordered by increasing complexity; each is the identical service catalog arranged differently.
+
+### Consolidated
+
+![Consolidated topology](./topology-consolidated-brand.svg)
+
+- The entire client-facing and control surface collapses into a single container - gateway, session, pub/sub, SQL, push, refresh, and a data-tier projector, all co-resident.
+- Clients reach it through published host ports. The simplest to stand up - ideal for development, labs, and small footprints.
+
+### Fixed-capacity, multi-homed
+
+![Fixed-capacity multi-homed topology](./topology-static-multihomed-brand.svg)
+
+- Structured like an existing JMS deployment: a set of interchangeable **servers** serving the same clients. Here core services (session / pub/sub / SQL) and a **fixed pool of MDS projectors** - three in the diagram - sit on the same plane across the role networks.
+- Capacity is **set at deployment time**: you add or remove a projector by editing the deployment, not by policy. There is no container manager and no auto-scaling.
+- The arrangement for a **known, steady workload** where fixed, predictable capacity is preferred over elasticity - and it maps directly onto a team's existing JMS-cluster mental model.
+
+### Scalable, multi-homed
+
+![Scalable multi-homed topology](./topology-scalable-multihomed-brand.svg)
+
+- Core services (session / pub/sub / SQL) sit together in one container; the **projectors** are a separate, scalable tier that the container manager (`mf-dcm`) fans out to replicas on demand.
+- The arrangement for elastic content ingest - grow and shrink the data tier with load.
+
+### Resilient, scalable, multi-homed
+
+![Resilient scalable multi-homed topology](./topology-resilient-scalable-multihomed-brand.svg)
+
+- The scalable topology made **highly available**: core services run as an active/standby pair - the shadow behind `mf-core-srvcs` - so a failure promotes the standby in seconds. The scalable projector tier is unchanged.
+- The step you add when core services must not blink; the mechanism is [High availability: active/standby](#high-availability-activestandby) above.
+
+### Scalable, fine-grained, multi-homed
+
+![Scalable fine-grained multi-homed topology](./topology-finegrained-brand.svg)
+
+- Every service runs in its own container - the most decomposed arrangement - across separate role networks (control, private, client).
+- Maximum isolation, and it lets each service be scaled or made redundant independently. This is what a redundant production cluster looks like.
+
+### Resilient, scalable, fine-grained, multi-homed
+
+![Resilient scalable fine-grained multi-homed topology](./topology-resilient-scalable-finegrained-multihomed-brand.svg)
+
+- The fully-decomposed topology with the functional services run **active/standby** - `mf-session`, `mf-pubsub`, `mf-sql`, and `mf-orchestration` each carry a hot standby, the shadow behind each. The projectors still run active together, and the gateway and admin services rely on restart.
+- The most available arrangement: each service that carries client state has a standby ready to take over.
+
+### From a monitoring perspective, they look the same
+
+This is the point that matters for running the system: **operationally, the topologies are interchangeable.** They expose the identical service catalog behind the identical gateway API surface, so every query on the [[Operations: Monitoring & Diagnostics|Operations-Monitoring]], [[Operations: Logging|Operations-Logging]], and [[REST API|REST-API]] pages runs unchanged against any of them. Topology is a deployment decision, not an operational one.
+
+Only three things actually differ when you operate one versus another:
+
+- **How many containers you watch** - a few (aggregated) versus many (fine-grained).
+- **Whether services are redundant.** A redundant deployment runs active/standby pairs; those show up as two same-named instances, one `ACTIVE` and one `STANDBY`. **Not every deployment is redundant** - many run a single instance of each service.
+- **Whether the projector tier scales** - a scalable topology adds and removes projector replicas through `mf-dcm`.
+
+Choosing a topology is covered in [[Deployment: Basics|Deployment-Basics]]; how to network and deploy each topology - flat vs segmented, bind vs advertise, and the substrate-by-substrate recipes - is in [[Deployment: Advanced|Deployment-Advanced]].
 
 ---
 
