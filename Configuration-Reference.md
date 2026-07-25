@@ -88,7 +88,7 @@ and in `deployment.properties` it is set by its fully-qualified name - the compo
 com.metafluent.blueprint.rtc.content.adapter.eta.manager.etaServerHost=eta-server-host
 ```
 
-`deployment.properties` pre-lists the settings a deployment commonly changes, each already fully-qualified (which ones, and why, is [tunable vs the full configurable surface](#tunable-settings-vs-the-full-configurable-surface) below). **Everything else exists only in the short-form annotated files, at its default** - but that does not put it out of reach: any setting can be overridden by adding its fully-qualified name to `deployment.properties`. Read the short name and its component from the annotated file, join them with a dot, and you have the name to set. (The session port from earlier, `server.default`, is one of these short-only settings - foundational, but not pre-listed, so its fully-qualified name appears nowhere until you write it.)
+The per-component **settings files** list the properties a deployment commonly changes, each already fully-qualified, and `deployment.properties` carries the switches on top (which properties are promoted, and why, is [settings vs the full configurable surface](#settings-vs-the-full-configurable-surface) below). **Everything else exists only in the short-form annotated files, at its default** - but that does not put it out of reach: any setting can be overridden by adding its fully-qualified name to `deployment.properties`. Read the short name and its component from the annotated file, join them with a dot, and you have the name to set. (The session port from earlier, `server.default`, is one of these short-only settings - foundational, but not pre-listed, so its fully-qualified name appears nowhere until you write it.)
 
 The self-report uses this same split, which is what makes the two references line up: its `bundleName` is the component and its `name` is the short name - join them with a dot for the fully-qualified name to set.
 
@@ -137,11 +137,11 @@ To scope the dump - by component with the `bundleName` regex, or to a single con
 
 ---
 
-## Tunable settings vs the full configurable surface
+## Settings vs the full configurable surface
 
-Not every setting is one you are expected to touch. `deployment.properties` pre-lists a curated **tunable** subset - the settings a deployment commonly adjusts - already in fully-qualified form, grouped by component, each with its description and default (this is [[Configuration: Basics#setting-values|setting values]]). That subset is your starting point.
+Not every property is one you are expected to touch. A curated subset is promoted as **settings** - the properties a deployment commonly adjusts - into the per-component settings files, in fully-qualified form, each with its description and default (this is [[Configuration: Basics|setting values]]). That subset is your starting point.
 
-Behind it is the **full configurable surface**: every setting in the annotated `config/defaults/` files, and everything the self-report returns. Any of these can be overridden - add its fully-qualified name to `deployment.properties` - even if it is not pre-listed as tunable. Reach past the tunables only when you need a setting they do not cover: the annotated file gives you its meaning and default, and the self-report gives you its current value.
+Behind it is the **full configurable surface**: each property in the annotated `config/defaults/` files, and everything the self-report returns. Any of these can be overridden - add its fully-qualified name to `deployment.properties` - even if it is not promoted as a setting. Reach past the settings only when you need a property they do not cover: the annotated file gives you its meaning and default, and the self-report gives you its current value.
 
 ---
 

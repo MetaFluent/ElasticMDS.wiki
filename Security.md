@@ -18,7 +18,7 @@ Elastic MDS's security is best understood as a set of distinct **surfaces**, eac
 
 ## Client authentication
 
-The session server authenticates connecting applications according to its configured **authentication domain**, chosen per deployment through the `session-authn` mode (see [[Configuration: Basics|Configuration-Basics]]):
+The session server authenticates connecting applications according to its configured **authentication domain**, set per deployment through the `authenticationDomain` switch (see [[Configuration: Basics|Configuration-Basics]]):
 
 - **None** (`NO-AUTHN`) - no authentication; any client is accepted. The default, appropriate for closed or development networks where the network itself is the boundary.
 - **DACS** - clients are authenticated against a Refinitiv **DACS** daemon, the standard choice where DACS governs market-data access.
@@ -95,6 +95,6 @@ Some deployment settings are genuine secrets - for example the **database userna
 ## Where to go next
 
 - [[API Token Administration|API-Token-Administration]] - issuing and managing REST tokens.
-- [[Configuration: Basics|Configuration-Basics]] - selecting the authentication mode.
+- [[Configuration: Basics|Configuration-Basics]] - setting the authentication switch.
 - [[Deployment: Basics|Deployment-Basics]] - network placement of the gateway.
 - [[REST API|REST-API]] - the control-plane these protections apply to.
