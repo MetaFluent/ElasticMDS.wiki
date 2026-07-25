@@ -1,6 +1,6 @@
 # Configuration: Advanced
 
-This builds on [[Configuration: Basics|Configuration-Basics]]. Basics covers setting values and seeing what is in effect; this page is how a deployment's configuration is actually **assembled** - selecting modes, environment-variable substitution, the layering that decides a final value, and the fuller ways to inspect it.
+This builds on [[Configuration: Basics|Configuration-Basics]]. Basics covers setting values and seeing what is in effect; this page is how a deployment's configuration is actually **assembled** - the switches, the per-component settings files it pulls in, environment-variable substitution, and the fuller ways to inspect it.
 
 **Audience:** Operator, Architect.
 
@@ -8,40 +8,39 @@ This builds on [[Configuration: Basics|Configuration-Basics]]. Basics covers set
 
 ## How a deployment's configuration is assembled
 
-Every component ships with **self-contained defaults**, so in most cases it runs without configuration. A deployment then adjusts those defaults through its **`deployment.properties`** - the single operator entry point. Two things happen there: individual settings are given values, and **modes** are selected.
+Every component ships with **self-contained defaults**, so in most cases it runs without configuration. A deployment adjusts those defaults through its **`deployment.properties`** - the operator entry point - and the per-component files it pulls in.
 
-The effective value of any setting is therefore the shipped **default**, unless `deployment.properties` (or a selected mode) overrides it. Those overrides are operator-authored, and each can be a literal value or an [environment-variable reference](#environment-variable-substitution) resolved at startup. The self-report always shows the `default` and the resolved `actual` side by side, so you can see exactly which won.
+`deployment.properties` is kept short. It carries the **switches** and **required** values directly, and it pulls in one **settings file per component** through an `includePaths` list:
+
+```
+com.metafluent.blueprint.bootstrap.applicationConfig.includePaths=\
+    $(METAFLUENT_CONFIG_OVERRIDES)/mf-session.properties,\
+    $(METAFLUENT_DEPLOYMENT_CONFIG)/settings/com.metafluent.blueprint.rtc.session.server.tcpip.properties
+```
+
+The first entry is the image's own override layer, fixed by whoever built the image; the rest are the component settings files you edit. This list is generated - you change values in the settings files, not the include list itself.
+
+The effective value of any property is therefore the shipped **default**, unless a switch, a required value, or a component's settings file overrides it. Each override is a literal value or an [environment-variable reference](#environment-variable-substitution) resolved at startup. The self-report shows the `default` and the resolved `actual` side by side, so you can see which won.
 
 ---
 
-## Selecting modes
+## Switches
 
-Some choices are not a single value but a pick among prepared alternatives - a **mode**. `deployment.properties` assembles the configuration by *including* one file per mode group, through an `includePaths` list, and each mode group documents its options in place, with the default marked `(*)`:
+Some choices are a single on/off decision rather than a value to tune - whether DACS authentication is active, which authorization provider a content adapter uses. These are **switches**, listed together at the top of `deployment.properties`. You set the value directly; there is nothing to include or swap.
 
-```
-#   session-authn:
-#     "dacs" - authenticate clients against DACS
-#     "none" - no authentication (default)
-#
-#         session-authn/dacs.properties
-#     (*) session-authn/none.properties
-
-com.metafluent.blueprint.bootstrap.applicationConfig.includePaths=\
-    $(METAFLUENT_CONFIG_OVERRIDES)/mf-session.properties,\
-    $(METAFLUENT_CONFIG_OVERRIDES)/.../api-gateway/on.properties,\
-    $(METAFLUENT_CONFIG_OVERRIDES)/.../session-authn/none.properties
-```
-
-To change a mode, point its line at the other option. Selecting DACS changes only the last line:
+For example, a session server either authenticates clients against DACS or accepts them unauthenticated:
 
 ```
-com.metafluent.blueprint.bootstrap.applicationConfig.includePaths=\
-    $(METAFLUENT_CONFIG_OVERRIDES)/mf-session.properties,\
-    $(METAFLUENT_CONFIG_OVERRIDES)/.../api-gateway/on.properties,\
-    $(METAFLUENT_CONFIG_OVERRIDES)/.../session-authn/dacs.properties
+com.metafluent.blueprint.rtc.session.server.tcpip.server.authenticationDomain=NO-AUTHN
 ```
 
-A deployment typically has several mode groups (client authentication, whether the API gateway is enabled, and so on). [[Configuration: Basics|Configuration-Basics]] walks the DACS choice through as a worked example.
+The default is `NO-AUTHN`. To authenticate against DACS, set it to `DACS` and restart:
+
+```
+com.metafluent.blueprint.rtc.session.server.tcpip.server.authenticationDomain=DACS
+```
+
+A deployment typically has several switches - client authentication, whether a content adapter is disabled, and the like. Each is a plain value the component reads at startup, so its effect appears in the same self-report as any other property.
 
 ---
 
@@ -61,7 +60,7 @@ This is how host- and site-specific values - ports, hostnames, data directories,
 
 [[Configuration: Basics|Configuration-Basics]] covers the two on-disk reports and the quick "what did I change" extraction. Going deeper, the `config` API answers two questions live over the gateway.
 
-**Every effective setting, with its default.** `fullProperties` returns *all* settings in effect - not only the ones you changed - each with its `default` and resolved `actual`:
+**Each effective property, with its default.** `fullProperties` returns *all* properties in effect - not only the ones you changed - each with its `default` and resolved `actual`:
 
 ```
 curl -s "http://mf-api-gateway:9090/api/config/v1/*/fullProperties?bundleName=.*"
@@ -70,10 +69,10 @@ curl -s "http://mf-api-gateway:9090/api/config/v1/*/fullProperties?bundleName=.*
 [ { "bundleName": "com.metafluent.blueprint.rtc.session.server.tcpip", "bundleVersion": "6.3.0",
     "properties": [
       { "name": "server.default",   "default": "8900", "actual": "8900" },
-      { "name": "server.portRange", "default": "1",    "actual": "1" } ] } ]
+      { "name": "server.authenticationDomain", "default": "NO-AUTHN", "actual": "DACS" } ] } ]
 ```
 
-The `default` vs `actual` pairing is the point: it tells you what every setting resolved to and, at a glance, which ones differ from their shipped value.
+The `default` vs `actual` pairing is the point: it tells you what each property resolved to and, at a glance, which ones differ from their shipped value.
 
 **Narrow by component.** `bundleName` is a regex, so you can focus on one area:
 
@@ -87,7 +86,7 @@ curl -s "http://mf-api-gateway:9090/api/config/v1/*/fullProperties?bundleName=co
 curl -s "http://mf-api-gateway:9090/api/config/v1/image=mf-mds-consolidated/fullProperties?bundleName=.*"
 ```
 
-For only the settings that differ from their defaults, use `allModifiedProperties` in place of `fullProperties` (see [[Configuration: Basics|Configuration-Basics]]).
+For only the properties that differ from their defaults, use `allModifiedProperties` in place of `fullProperties` (see [[Configuration: Basics|Configuration-Basics]]).
 
 ---
 
@@ -95,5 +94,5 @@ For only the settings that differ from their defaults, use `allModifiedPropertie
 
 - [[Configuration: Basics|Configuration-Basics]] - setting values and the configuration reports.
 - [[Deployment: Basics|Deployment-Basics]] - where `deployment.properties` lives and how a deployment is built.
-- [[Security & Entitlements|Security]] - the client-authentication mode this page's example selects.
+- [[Security & Entitlements|Security]] - the client-authentication switch this page's example sets.
 - [[REST API|REST-API]] - the query grammar behind the `config` calls.
