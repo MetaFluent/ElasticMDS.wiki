@@ -4,7 +4,7 @@
 
 **How to read:** Sections 1 and 2 explain what API tokens are and how the gateway decides access. The remaining sections are tasks, in the order an operator meets them: arming a fresh gateway and minting the first administrative token, issuing tokens, listing and auditing them, and revoking or rotating them. Conceptual background — the access model, scopes, and single sign-on — is in [[Security & Entitlements|Security]].
 
-Examples use the gateway host `mf-api-gateway:9090`; see [[REST / API|Develop-REST]] for that host-name convention and its setup. Administrative actions that touch the deployment are run from the `deploy-mf-api-gateway` deployment.
+Examples use the gateway host `mf-api-gateway:9090`; see [[REST API|REST-API]] for that host-name convention and its setup. Administrative actions that touch the deployment are run from the `deploy-mf-api-gateway` deployment.
 
 ## 1. Overview
 

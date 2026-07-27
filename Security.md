@@ -11,6 +11,7 @@ Elastic MDS's security is best understood as a set of distinct **surfaces**, eac
 - **Client authentication** - how applications authenticate to the session server.
 - **Entitlements (authorization)** - what content an identity may read or write.
 - **Administrative / REST access** - token-authenticated access to the control plane.
+- **Cluster-internal access** - the shared secret that authenticates node-to-node traffic.
 - **Transport security** - encryption in transit.
 - **Deployment secrets** - where credentials and configuration secrets live.
 
@@ -80,6 +81,36 @@ For finer control, a token can be scoped to a specific area and action - for exa
 
 ---
 
+## Cluster-internal access
+
+Nodes also communicate with each other - registration, keep-alive, and internal lookups pass between a node and the API Gateway on a **separate internal channel**, kept apart from the client-facing and REST surfaces. Traffic on this channel is authenticated with a **cluster machine secret**: a single value that every node holds an identical copy of. A node presents it on each internal request, and the gateway verifies it.
+
+The internal channel follows the same presence-based rule as the token surface: where the machine secret is provisioned, the channel **requires** it; where it is absent, the channel is open. Provisioning the secret is the act that turns cluster-internal authentication on.
+
+A node whose machine secret is missing, or does not match the cluster, is refused on the internal channel and reports itself as **non-functional** rather than run half-authenticated - a misconfiguration fails visibly (see [[Operations: Monitoring|Operations-Monitoring]]).
+
+### Provisioning the machine secret
+
+The machine secret is generated **once for the whole cluster**, and the same value is placed on **every** node. Generate it from the `deploy-mf-api-gateway` deployment:
+
+```bash
+cd deploy-mf-api-gateway
+scripts/generate-machine-secret --data-dir /path/to/node/data
+```
+
+The tool writes the secret to `<data-dir>/security/machine/machine.secret` and prints it once. It refuses to overwrite an existing secret - the value is cluster-wide and generated only once.
+
+Put that **same** value at `security/machine/machine.secret` under every other node's data directory, before the node starts:
+
+- **Kubernetes** - one Secret, mounted into every pod at that path.
+- **File-based** - copy the value to each node's data directory (see [[Deployment: Without Docker|Deployment-Without-Docker]]).
+
+Do not run the generator per node: a second run produces a different value, and a node holding the wrong value cannot join. Rotating the secret is an all-nodes operation - generate a new value, distribute it everywhere, and restart the cluster.
+
+A site that manages its own secrets can place its own value at the same path instead.
+
+---
+
 ## Transport security
 
 Within a deployment the services communicate over the deployment's trusted networks (see [[Deployment: Basics|Deployment-Basics]]). TLS for the REST/control plane is being added; until then, keep the gateway on a trusted management network and off client-facing ones.
@@ -88,7 +119,7 @@ Within a deployment the services communicate over the deployment's trusted netwo
 
 ## Deployment secrets
 
-Some deployment settings are genuine secrets - for example the **database username and password** a content adapter uses to connect to its source, such as the RDBMS adapter's JDBC credentials. Secrets like these are supplied through the deployment's configuration and environment variables, and must be kept **out of source control**. See [[Configuration: Basics|Configuration-Basics]] and [[Deployment: Basics|Deployment-Basics]].
+Some deployment settings are genuine secrets - for example the **database username and password** a content adapter uses to connect to its source, such as the RDBMS adapter's JDBC credentials. Secrets like these are supplied through the deployment's configuration and environment variables, and must be kept **out of source control**. The **cluster machine secret** (see [Cluster-internal access](#cluster-internal-access)) is another such secret. See [[Configuration: Basics|Configuration-Basics]] and [[Deployment: Basics|Deployment-Basics]].
 
 ---
 
