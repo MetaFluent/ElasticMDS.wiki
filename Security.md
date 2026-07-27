@@ -95,10 +95,10 @@ The machine secret is generated **once for the whole cluster**, and the same val
 
 ```bash
 cd deploy-mf-api-gateway
-scripts/generate-machine-secret --data-dir /path/to/node/data
+scripts/generate-machine-secret
 ```
 
-The tool writes the secret to `<data-dir>/security/machine/machine.secret` and prints it once. It refuses to overwrite an existing secret - the value is cluster-wide and generated only once.
+The tool writes the secret to its default location - `$(METAFLUENT_DATA_DIR)/security/machine/machine.secret`, under the node's data directory (mounted to `/app/data` in the container) - and prints it once. It refuses to overwrite an existing secret, since the value is cluster-wide and generated only once. That location is the default; it can be changed through the node's configuration - see [[Configuration: Reference|Configuration-Reference]].
 
 Put that **same** value at `security/machine/machine.secret` under every other node's data directory, before the node starts:
 
