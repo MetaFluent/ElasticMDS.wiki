@@ -91,14 +91,14 @@ A node whose machine secret is missing, or does not match the cluster, is refuse
 
 ### Provisioning the machine secret
 
-The machine secret is generated **once for the whole cluster**, and the same value is placed on **every** node. Generate it from the `deploy-mf-api-gateway` deployment, giving `--data-dir` the node's data directory - `/app/data` by default:
+The machine secret is generated **once for the whole cluster**, and the same value is placed on **every** node. Generate it from the `deploy-mf-api-gateway` deployment, giving it the file to write - by default `./data/security/machine/machine.secret` (`./data` is the node's data directory, which the gateway reads inside the container as `$(METAFLUENT_DATA_DIR)/security/machine/machine.secret`):
 
 ```bash
 cd deploy-mf-api-gateway
-scripts/generate-machine-secret --data-dir /app/data
+scripts/generate-machine-secret ./data/security/machine/machine.secret
 ```
 
-The secret is written under that directory at `security/machine/machine.secret` and printed once. The tool refuses to overwrite an existing secret, since the value is cluster-wide and generated only once. `/app/data` is the default data directory (`METAFLUENT_DATA_DIR`); if your deployment has moved it, pass that path instead - see [[Configuration: Reference|Configuration-Reference]].
+The secret is written to that file and printed once. The tool refuses to overwrite an existing secret, since the value is cluster-wide and generated only once. If your deployment keeps its data directory elsewhere, give that path instead - see [[Configuration: Reference|Configuration-Reference]].
 
 Put that **same** value at `security/machine/machine.secret` under every other node's data directory, before the node starts:
 
