@@ -132,7 +132,7 @@ That is four collections nested inside each other. Walk into them with `*` at ea
 curl -s "http://mf-api-gateway:9090/api/orchestration/v1/sessions/*/statements/*/info/expression"
 ```
 ```json
-[[ "SELECT *, MFUtil.UPDATED(MFUtil.TIMER(250,'MILLISECONDS'),TRDPRC_1) AS CONSTRAINT_ FROM Chains.RDF WHERE ChainSymbol_='0#CHAIN.1000' AND CONSTRAINT_ = 1" ]]
+[ "SELECT *, MFUtil.UPDATED(MFUtil.TIMER(250,'MILLISECONDS'),TRDPRC_1) AS CONSTRAINT_ FROM Chains.RDF WHERE ChainSymbol_='0#CHAIN.1000' AND CONSTRAINT_ = 1" ]
 ```
 
 Go the whole way down - every shard's congestion level, across every result of every statement of every session:

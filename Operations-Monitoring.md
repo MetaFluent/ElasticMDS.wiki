@@ -161,7 +161,7 @@ curl -s "http://mf-api-gateway:9090/api/osgi-bootstrap/v1/*/bundles?bundleName=c
 ```
 
 ```json
-[[ { "name": "com.metafluent.blueprint.rtc.session.server.tcpip", "version": "6.3.0", "state": "ACTIVE" } ]]
+[ { "name": "com.metafluent.blueprint.rtc.session.server.tcpip", "version": "6.3.0", "state": "ACTIVE" } ]
 ```
 
 If different containers report different versions for the same component, the deployment is not uniformly upgraded.
