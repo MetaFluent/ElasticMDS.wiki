@@ -9,8 +9,9 @@
 
 **Concepts**
 - [[Architecture: Basics|Architecture-Basics]]
+- [[Access Control|Access-Control]]
 - [[Architecture: Advanced|Architecture-Advanced]]
-- [[Security & Entitlements|Security]]
+- [[Security|Security]]
 - [[Glossary|Glossary]]
 
 **Configuration**

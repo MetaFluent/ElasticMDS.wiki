@@ -24,7 +24,7 @@ Definitions of the terms used across this documentation. Each term is defined on
 
 **Elastic MDS** - MetaFluent's Market Data System: an enterprise platform that gives applications unified, standards-based access to real-time and non-real-time content. It is built on the StreamLens framework.
 
-**Entitlement** - A rule that controls which content an application or user may access. Elastic MDS enforces the entitlements of the underlying data sources, at the row and field level where required. See [[Security & Entitlements|Security]].
+**Entitlement** - A rule that controls which content an application or user may access. Elastic MDS enforces the entitlements of the underlying data sources, at the row and field level where required. See [[Access Control|Access-Control]].
 
 **Image** - In push distribution, the initial snapshot of a content item's current field values, delivered when an application first subscribes, ahead of any updates. See [[JMS Application Development|Develop-JMS]].
 

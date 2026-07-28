@@ -4,7 +4,7 @@ Elastic MDS exposes an entitlements service over JMS: an application can check w
 
 Entitlement checks use a dedicated context, and the mechanics are more involved than the content ([MarketData](Develop-JMS#the-marketdata-context-explicit-generic)) context. Elastic MDS does not change the entitlements model from MetaFluent v5.
 
-This page is the developer interface for *checking* entitlements. For the entitlements framework architecture - how DACS (or an alternative) integrates as the access-control service, and how access applies down to derived content - see [[Security & Entitlements|Security]].
+This page is the developer interface for *checking* entitlements. For the entitlements framework architecture - how DACS (or an alternative) integrates as the access-control service, and how access applies down to derived content - see [[Access Control|Access-Control]].
 
 **Audience:** developers integrating access control.
 

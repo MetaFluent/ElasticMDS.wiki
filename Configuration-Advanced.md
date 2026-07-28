@@ -94,5 +94,5 @@ For only the properties that differ from their defaults, use `allModifiedPropert
 
 - [[Configuration: Basics|Configuration-Basics]] - setting values and the configuration reports.
 - [[Deployment: Basics|Deployment-Basics]] - where `deployment.properties` lives and how a deployment is built.
-- [[Security & Entitlements|Security]] - the client-authentication switch this page's example sets.
+- [[Access Control|Access-Control]] - the client-authentication switch this page's example sets.
 - [[REST API|REST-API]] - the query grammar behind the `config` calls.

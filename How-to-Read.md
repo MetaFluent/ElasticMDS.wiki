@@ -40,7 +40,7 @@ You bring a deployment up and keep it healthy.
 4. [[Operations: Monitoring & Diagnostics|Operations-Monitoring]] - is it healthy, which part is not, and why.
 5. [[Operations: Logging|Operations-Logging]] - querying the logs across the deployment.
 6. [[Operations: Troubleshooting & FAQ|Operations-Troubleshooting]] - symptom to cause to remedy. **In an emergency, start here.**
-7. [[Security & Entitlements|Security]] - authentication, access control, and keeping the gateway on a trusted network.
+7. [[Security|Security]] - REST/admin access, the cluster machine secret, and keeping the gateway on a trusted network; see [[Access Control|Access-Control]] for client authentication and entitlements.
 
 The [[REST API|REST-API]] is the **control and management interface** behind the monitoring queries - reach for it when you want to script a check or build your own tooling.
 
@@ -53,7 +53,7 @@ You decide the topology, how resilient it must be, how it is networked, and how 
 1. [[Architecture: Basics|Architecture-Basics]] - the core model: services, adapters, projectors, the control plane, and the component-state lifecycle.
 2. [[Architecture: Advanced|Architecture-Advanced]] - the deployment topologies, active/standby, auto-scaling, slow-consumer protection, and topology-based isolation.
 3. [[Deployment: Basics|Deployment-Basics]] then [[Deployment: Advanced|Deployment-Advanced]] - the deployment model, and the networking that decides whether clients can reach it (bind vs advertise, flat vs segmented, substrate by substrate).
-4. [[Security & Entitlements|Security]] - the security surfaces and the entitlements (authorization) framework.
+4. [[Access Control|Access-Control]] then [[Security|Security]] - client authentication and the entitlements (authorization) framework, then the operational security surfaces (REST/admin access, cluster secret, transport).
 
 The [[REST API|REST-API]] is the control-plane to use if you are integrating monitoring or building tooling around a deployment.
 

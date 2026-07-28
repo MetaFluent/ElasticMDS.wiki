@@ -2,7 +2,7 @@
 
 **Audience:** Operators.
 
-**How to read:** Sections 1 and 2 explain what API tokens are and how the gateway decides access. The remaining sections are tasks, in the order an operator meets them: arming a fresh gateway and minting the first administrative token, issuing tokens, listing and auditing them, and revoking or rotating them. Conceptual background — the access model, scopes, and single sign-on — is in [[Security & Entitlements|Security]].
+**How to read:** Sections 1 and 2 explain what API tokens are and how the gateway decides access. The remaining sections are tasks, in the order an operator meets them: arming a fresh gateway and minting the first administrative token, issuing tokens, listing and auditing them, and revoking or rotating them. Conceptual background — the access model, scopes, and single sign-on — is in [[Security|Security]].
 
 Examples use the gateway host `mf-api-gateway:9090`; see [[REST API|REST-API]] for that host-name convention and its setup. Administrative actions that touch the deployment are run from the `deploy-mf-api-gateway` deployment.
 
@@ -40,7 +40,7 @@ Three patterns cover most use:
 | `*:*` | full access to all endpoints (administrative) |
 | `push:read`, `logging:write` | access to a single named endpoint (fine-grained) |
 
-A request that carries no token, an unknown token, or a token without a covering scope is refused — `401` when the token is missing or invalid, `403` when it is valid but lacks the scope. Deny-scopes and the delegation rule are covered in [[Security & Entitlements|Security]].
+A request that carries no token, an unknown token, or a token without a covering scope is refused — `401` when the token is missing or invalid, `403` when it is valid but lacks the scope. Deny-scopes and the delegation rule are covered in [[Security|Security]].
 
 ## 3. Arming a fresh gateway: the first administrative token
 
@@ -117,7 +117,7 @@ The response is the token's record plus the plaintext `tokenString`:
 
 Capture `tokenString` and hand it to its owner through your usual secret-distribution mechanism. The gateway plays no part in how a token is transported.
 
-**A token can only grant what its minter holds.** An administrative (`*:*`) token can mint any scope; a token holding `push:*` can mint `push:read` or `push:write`, but not `orchestration:read` or `*:read`. The full delegation rule is in [[Security & Entitlements|Security]].
+**A token can only grant what its minter holds.** An administrative (`*:*`) token can mint any scope; a token holding `push:*` can mint `push:read` or `push:write`, but not `orchestration:read` or `*:read`. The full delegation rule is in [[Security|Security]].
 
 ## 5. Listing and auditing tokens
 
@@ -168,4 +168,4 @@ Revoking a token does not revoke the tokens it minted. To retire a token and eve
 
 ## 7. Personal tokens via single sign-on
 
-The tokens above are issued by an operator. For people working through the Dashboard, a personal token is obtained by logging in with the company single sign-on account: the Dashboard acquires a short-lived personal token on the user's behalf and uses it for that session. This path needs no operator mint and issues no long-lived secret. The single sign-on integration and the personal-token model are described in [[Security & Entitlements|Security]].
+The tokens above are issued by an operator. For people working through the Dashboard, a personal token is obtained by logging in with the company single sign-on account: the Dashboard acquires a short-lived personal token on the user's behalf and uses it for that session. This path needs no operator mint and issues no long-lived secret. The single sign-on integration and the personal-token model are described in [[Security|Security]].

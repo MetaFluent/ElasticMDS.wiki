@@ -77,7 +77,7 @@ The gateway does not use the data-server transport; it has its own, simpler host
 - It **binds** all interfaces on its REST port, and advertises its **control-network** address (or, unsegmented, its own host address).
 - The **central** ("standalone") gateway binds `METAFLUENT_API_GATEWAY_PORT` (default `9090`); a port conflict there is fatal. Every other node runs a **container-local** gateway that registers its endpoints with the central one and is told where the central gateway is via `METAFLUENT_API_GATEWAY_HOST` / `_PORT`.
 - The central gateway **proxies** each backend at the literal `host:port` that backend reported when it registered - so a backend's advertised address must be reachable from the gateway (the control network).
-- **Public exposure is an ingress concern.** The gateway never encodes its own public hostname; expose port `9090` through whatever ingress / Service / load-balancer the platform provides. Keep it on a management network, not a client-facing one (see [[Security & Entitlements|Security]]).
+- **Public exposure is an ingress concern.** The gateway never encodes its own public hostname; expose port `9090` through whatever ingress / Service / load-balancer the platform provides. Keep it on a management network, not a client-facing one (see [[Security|Security]]).
 
 ---
 
@@ -113,5 +113,5 @@ The same service catalog runs in all of them (see the topology diagrams in [[Arc
 - [[Deployment: Basics|Deployment-Basics]] - deployment projects, base images, and running a composition.
 - [[Architecture: Advanced|Architecture-Advanced]] - the topology diagrams these correspond to.
 - [[Configuration: Advanced|Configuration-Advanced]] - the `$(...)` environment substitution behind the network variables.
-- [[Security & Entitlements|Security]] - keeping the gateway on a management network.
+- [[Security|Security]] - keeping the gateway on a management network.
 - [[Operations: Monitoring & Diagnostics|Operations-Monitoring]] - confirming reachability on a running system.
