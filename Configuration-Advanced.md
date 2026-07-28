@@ -56,6 +56,44 @@ This is how host- and site-specific values - ports, hostnames, data directories,
 
 ---
 
+## Tokens
+
+REST / management access control is **presence-based**: it is not a strictness switch you turn, but a consequence of what you provision on the **gateway node** (the only enforcement point). Provision nothing and the gateway serves openly - the default. Provision a **token store** and personal tokens are enforced (the "tokens only" posture). The concepts are in [[Security: Advanced|Security-Advanced]]; this is what a deployment supplies.
+
+**The store lives on the primary gateway.** The token store is the one piece of durable security state, so the primary gateway needs a writable persistent volume - `/app/data`, mounted the same way the resource-store images already mount it. Secondary gateways hold no store (they forward token checks to the primary), so they need no volume. Provisioning the store **without** mounting `/app/data` is a loud startup error, not a silent half-state.
+
+**The first admin token comes from a first-boot secret.** On the first start with an empty data volume, the gateway generates a **one-time bootstrap secret** and prints it once to the deploy log (`/app/logs`). An admin uses it a single time to mint the first real admin token, after which it is retired; from then on that admin token issues everyone else's. The operator task flow is in [[API Token Administration|API-Token-Administration]]. Wiping the data volume makes the next start a fresh first boot - the deliberate reset path.
+
+**Tunables.** Token **expiry** defaults to 90 days; it is tunable up or down, and can be switched off entirely (tokens that never expire) for gentler sites. The validator's **switch-off delay** - how long a revoked token may still be accepted from the door's short-term memory - is also tunable (seconds to a minute).
+
+**Applying it - two ways, one image.** The token config sits alongside the existing gateway on/off and DACS on/off choices, so it is the **same one image** either way:
+
+- **As a deployment choice (default).** Supply the store config on the gateway service in the deployment (`docker-compose.yml`, or the equivalent `$(ENV)` / mounted files on Kubernetes) and restart the container - no rebake.
+- **Baked into the image.** Freeze the provisioning into a `-cfg-<tag>` image (the same `--config-tag` freeze used for every other config choice) so it cannot be changed downstream - for example a bank shipping an image pinned to "tokens only".
+
+The exact property names live in [[Configuration: Reference|Configuration-Reference]].
+
+---
+
+## Single sign-on (SSO)
+
+The **full** posture adds company single sign-on on top of tokens: people are sent to their company login and then make their own tokens. It is provisioned by supplying the login doorway's configuration and certificates; with them absent, the deployment stays at "tokens only". The mechanism is described in [[Security: Advanced|Security-Advanced]].
+
+**Operator files go under `resources/`.** The SAML configuration (its properties plus the service-provider keystore), the identity provider's certificate, and any customer-supplied certificates are operator files dropped into the deploy project's `deployment-config/resources/<bundle>/...`, resolved at runtime via `METAFLUENT_CONFIG_RESOURCES`. This is the one customer-editable area that survives upgrades. Files are bind-mounted live (visible on restart, no rebake) or frozen into a `-cfg-<tag>` image at bake. Keystore and certificate paths ship **empty by default** - must-supply-if-used.
+
+**The SAML settings that matter:**
+
+- **Service-provider entityID** - `MetaFluentJMS` by default. It is an identifier, not an endpoint, so keep the default unless you have a reason to change it: an existing identity-provider registration keeps matching on it even when the service moves host or port.
+- **Identity-provider certificate** - supplied per deployment; the doorway verifies the signed assertion against it.
+- **Role attribute** - the identity provider delivers `metafluent-admin` or `metafluent-guest`, which map to full and look-only access respectively.
+
+**Gateway-side settings for SSO:**
+
+- The gateway is configured with the **doorway's public signing certificate** so it can validate single sign-on access tokens offline, with no call back to the doorway.
+- An **allowed-origins** list names the dashboard's origin(s) (development and production), since the dashboard calls the gateway cross-origin.
+
+---
+
 ## Inspecting the effective configuration in depth
 
 [[Configuration: Basics|Configuration-Basics]] covers the two on-disk reports and the quick "what did I change" extraction. Going deeper, the `config` API answers two questions live over the gateway.
@@ -95,4 +133,6 @@ For only the properties that differ from their defaults, use `allModifiedPropert
 - [[Configuration: Basics|Configuration-Basics]] - setting values and the configuration reports.
 - [[Deployment: Basics|Deployment-Basics]] - where `deployment.properties` lives and how a deployment is built.
 - [[Access Control|Access-Control]] - the client-authentication switch this page's example sets.
+- [[Security: Advanced|Security-Advanced]] - the concepts behind the Tokens and single sign-on sections above.
+- [[API Token Administration|API-Token-Administration]] - the operator flow for issuing and managing tokens.
 - [[REST API|REST-API]] - the query grammar behind the `config` calls.

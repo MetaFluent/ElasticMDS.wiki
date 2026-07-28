@@ -11,7 +11,8 @@
 - [[Architecture: Basics|Architecture-Basics]]
 - [[Access Control|Access-Control]]
 - [[Architecture: Advanced|Architecture-Advanced]]
-- [[Security|Security]]
+- [[Security: Basics|Security-Basics]]
+- [[Security: Advanced|Security-Advanced]]
 - [[Glossary|Glossary]]
 
 **Configuration**

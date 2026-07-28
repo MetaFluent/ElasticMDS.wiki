@@ -54,4 +54,4 @@ If a client is not entitled to one of the inputs, it is not entitled to the deri
 
 - [[Configuration: Basics|Configuration-Basics]] - setting the client-authentication switch.
 - [[Entitlements Context|Entitlements-Context]] - querying the entitlements system from an application.
-- [[Security|Security]] - the operational security surfaces: REST/admin access, cluster-internal traffic, transport, and deployment secrets.
+- [[Security: Basics|Security-Basics]] - the operational security surfaces: REST/admin access, cluster-internal traffic, transport, and deployment secrets.

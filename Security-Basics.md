@@ -1,6 +1,6 @@
-# Security
+# Security: Basics
 
-Elastic MDS's security is best understood as a set of distinct **surfaces**, each secured on its own terms. This page covers the **operational** surfaces - administrative / REST access, cluster-internal traffic, transport, and deployment secrets. How applications prove who they are and what content they may see - client authentication and entitlements - is covered separately in **[[Access Control|Access-Control]]**.
+Elastic MDS's security is best understood as a set of distinct **surfaces**, each secured on its own terms. This page covers the **operational** surfaces - administrative / REST access, cluster-internal traffic, transport, and deployment secrets. How applications prove who they are and what content they may see - client authentication and entitlements - is covered separately in **[[Access Control|Access-Control]]**. The mechanisms behind these surfaces - how personal tokens work, the machine-to-machine channel, and single sign-on - are in **[[Security: Advanced|Security-Advanced]]**.
 
 **Audience:** Architect, Operator.
 
@@ -71,6 +71,7 @@ Some deployment settings are genuine secrets - for example the **database userna
 
 ## Related pages
 
+- [[Security: Advanced|Security-Advanced]] - the mechanisms behind these surfaces: the token model, the machine door, and single sign-on.
 - [[Access Control|Access-Control]] - client authentication and the entitlements (authorization) framework.
 - [[API Token Administration|API-Token-Administration]] - issuing and managing REST tokens.
 - [[Deployment: Basics|Deployment-Basics]] - network placement of the gateway.
