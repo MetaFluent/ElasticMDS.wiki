@@ -20,6 +20,10 @@
 - [[Advanced|Configuration-Advanced]]
 - [[Reference|Configuration-Reference]]
 
+**Cookbook**
+- [[Enable Tokens|Cookbook-Enable-Tokens]]
+- [[Enable SSO|Cookbook-Enable-SSO]]
+
 **Deployment**
 - [[Basics|Deployment-Basics]]
 - [[Image Catalog|Image-Catalog]]
