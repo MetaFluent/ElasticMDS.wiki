@@ -30,7 +30,7 @@ An AI support assistant drives the same REST and log surface you do, and knows h
 
 ## Where it fits
 
-The assistant **complements** the manual tools - it does not replace them. Everything it does, you can still do yourself with the pages above, and you always see the evidence it worked from. It is aimed especially at the [[Operations: Troubleshooting & FAQ#standard-diagnostic-procedure|capture-and-analyze step]]: gathering the state, dump, and logs the moment a problem appears, and making sense of them fast.
+The assistant **complements** the manual tools - it does not replace them. Everything it does, you can still do yourself with the pages above, and you always see the evidence it worked from. It is aimed especially at the [capture-and-analyze step](Operations-Troubleshooting#standard-diagnostic-procedure): gathering the state, dump, and logs the moment a problem appears, and making sense of them fast.
 
 ---
 

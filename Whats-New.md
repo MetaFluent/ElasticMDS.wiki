@@ -6,7 +6,7 @@ platform you already run.
 **Audience:** existing MetaFluent v5 customers.
 
 **v5 application code is fully compatible and runs unchanged.** The v5 compatibility details are in
-[[JMS Application Development#compatibility-with-v5|Develop-JMS]].
+[JMS Application Development](Develop-JMS#compatibility-with-v5).
 
 ---
 
@@ -38,7 +38,7 @@ responds in order of least disruption first:
   untouched. Conflation is **disengaged automatically** when the connection recovers.
 
 The mechanism, including how each connection's capacity ceiling is learned rather than fixed, is
-described in [[Architecture: Advanced#slow-consumer-protection-and-auto-conflation|Architecture-Advanced]].
+described in [Architecture: Advanced](Architecture-Advanced#slow-consumer-protection-and-auto-conflation).
 
 ---
 
@@ -57,7 +57,7 @@ fewer fields, and the CPU used on the client.
 A selector does more than choose fields - it can rename a field with `AS`, compute a derived field
 from an expression, and constrain the update stream with a `WHERE` clause so an update is delivered
 only when a condition holds. The full grammar and examples are in
-[[JMS Application Development#selectors|Develop-JMS]].
+[JMS Application Development](Develop-JMS#selectors).
 
 ---
 

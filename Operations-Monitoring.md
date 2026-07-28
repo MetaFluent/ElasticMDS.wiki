@@ -1,6 +1,6 @@
 # Operations: Monitoring & Diagnostics
 
-When something looks wrong, the API gateway answers three questions fast: **is the system healthy, if not which part is broken, and why.** Every check on this page is a read-only HTTP query to `mf-api-gateway:9090` - the same commands work from any machine once the [[Deployment: Basics#setting-up-a-dns-entry-for-your-api-gateway|gateway DNS entry]] is in place.
+When something looks wrong, the API gateway answers three questions fast: **is the system healthy, if not which part is broken, and why.** Every check on this page is a read-only HTTP query to `mf-api-gateway:9090` - the same commands work from any machine once the [gateway DNS entry](Deployment-Basics#setting-up-a-dns-entry-for-your-api-gateway) is in place.
 
 > **Prefer a screen to a shell?** The **[[Dashboard]]** presents these same signals in a browser. It is built entirely on the REST APIs below - so it shows the same data, live, without the `curl`. *(Dashboard user guide to follow.)*
 
@@ -17,7 +17,7 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,role,state,i
 What "healthy" means depends on the component's **role**:
 
 - An **`ACTIVE`** component - or one with no active/standby role, shown as `n/a` - should be `FULLY_OPERATIONAL`.
-- A **`STANDBY`** component is healthy at **`RESOURCE_COMPLETE`**: it is hot and ready, deliberately holding back from serving until it is promoted. A standby is *not* `FULLY_OPERATIONAL`, and that is correct (see [[Architecture: Advanced#high-availability-activestandby|active/standby]]).
+- A **`STANDBY`** component is healthy at **`RESOURCE_COMPLETE`**: it is hot and ready, deliberately holding back from serving until it is promoted. A standby is *not* `FULLY_OPERATIONAL`, and that is correct (see [active/standby](Architecture-Advanced#high-availability-activestandby)).
 
 In a non-redundant deployment, every component is `ACTIVE` and `FULLY_OPERATIONAL`:
 

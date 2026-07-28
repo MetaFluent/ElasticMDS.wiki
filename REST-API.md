@@ -18,9 +18,9 @@ Every REST call goes to one place - the **API gateway**, which aggregates every 
 http://mf-api-gateway:9090
 ```
 
-Plain HTTP on port `9090`. `mf-api-gateway` is a DNS name that must resolve to the gateway from wherever you run the command - see [[Deployment: Basics#setting-up-a-dns-entry-for-your-api-gateway|Setting up a DNS entry for your API Gateway]]. (`localhost` does not reach it - the cluster runs behind the gateway alias.)
+Plain HTTP on port `9090`. `mf-api-gateway` is a DNS name that must resolve to the gateway from wherever you run the command - see [Setting up a DNS entry for your API Gateway](Deployment-Basics#setting-up-a-dns-entry-for-your-api-gateway). (`localhost` does not reach it - the cluster runs behind the gateway alias.)
 
-Calls are **read-mostly**: the great majority are `GET`s that change nothing. The few that mutate the running system are called out under [[#controlling-the-running-system|Controlling the running system]] below.
+Calls are **read-mostly**: the great majority are `GET`s that change nothing. The few that mutate the running system are called out under [Controlling the running system](#controlling-the-running-system) below.
 
 **Authentication.** The REST interface is authenticated with **API tokens** - present a `Bearer` token on each call (the examples in this wiki omit the header for brevity). Keep the gateway on a trusted network as well. See [[Security: Basics|Security-Basics]] and [[API Token Administration|API-Token-Administration]].
 
@@ -36,7 +36,7 @@ The gateway exposes the **same set of APIs in every deployment**, regardless of 
 
 Two kinds of API, and the difference decides how you address them:
 
-- **Per-container APIs** have one instance per container (or per adapter) - for example `application-state`, `push-distribution-server`, `config`. You pick an instance with the segment right after `/v1/` (see [[#addressing-an-instance|Addressing an instance]]).
+- **Per-container APIs** have one instance per container (or per adapter) - for example `application-state`, `push-distribution-server`, `config`. You pick an instance with the segment right after `/v1/` (see [Addressing an instance](#addressing-an-instance)).
 - **Singleton APIs** have exactly one instance in the whole deployment - for example `orchestration` and `log-service`. There is no instance to choose, so you address their resources directly, with no instance segment: `/api/orchestration/v1/sessions/...`.
 
 The `apidoc` (below) tells you which an API is - its `info` block carries `x-singleton: true` or `false`.
@@ -75,7 +75,7 @@ Every API answers at the fixed pattern `/api/<api-name>/v1/...`. The rest of thi
 
 ## Addressing an instance
 
-This section applies to **per-container** APIs. (Singletons have no instance segment - skip to [[#working-inside-collections|Working inside collections]].)
+This section applies to **per-container** APIs. (Singletons have no instance segment - skip to [Working inside collections](#working-inside-collections).)
 
 The segment after `.../v1/` chooses the instance. An instance id is usually a **UUID**; a few APIs use a readable **name** instead. The `apidoc` `servers` block lists the actual ids for the API you are querying.
 

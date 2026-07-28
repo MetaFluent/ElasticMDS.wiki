@@ -119,7 +119,7 @@ If your **REST** calls are what fail to connect (not a client app), that is a ga
 | A container rolls up to `RECOVERING`; its data goes stale | The upstream feed or connection went away (the source, the network path, or credentials) | The system reconnects on its own - confirm the source is reachable and watch for the return to `FULLY_OPERATIONAL`. `RECOVERING` is the system working, not a fault; it is a problem only if it does not clear |
 | Warnings about fields or data conversion; specific content marked stale | The source metadata (data dictionary) does not match the data received | The affected content is marked stale so consumers are not misled; align the metadata/dictionary, or correct the publisher sending non-conforming data |
 
-The history names the connection and the logs show the drop and retry - for the worked example (an ETA feed loss), see [[Operations: Logging#worked-example-a-lost-feed|Operations: Logging]].
+The history names the connection and the logs show the drop and retry - for the worked example (an ETA feed loss), see [Operations: Logging](Operations-Logging#worked-example-a-lost-feed).
 
 ---
 
@@ -149,17 +149,17 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,system"
 
 ## FAQ
 
-**What host do I use for REST calls?** `http://mf-api-gateway:9090`, always - never `localhost`. If a REST call cannot connect, the `mf-api-gateway` name is not resolving from your machine: set up the DNS entry ([[Deployment: Basics#setting-up-a-dns-entry-for-your-api-gateway|Deployment: Basics]]), and confirm the gateway container is up.
+**What host do I use for REST calls?** `http://mf-api-gateway:9090`, always - never `localhost`. If a REST call cannot connect, the `mf-api-gateway` name is not resolving from your machine: set up the DNS entry ([Deployment: Basics](Deployment-Basics#setting-up-a-dns-entry-for-your-api-gateway)), and confirm the gateway container is up.
 
 **Where are the logs?** Each component writes to its own log directory on disk, and the centralized log service answers queries across all of them at once ([[Operations: Logging|Operations-Logging]]).
 
-**How do I turn up logging for one component?** `PATCH` its log level, and set it back when you are done ([[REST API#controlling-the-running-system|REST API]]).
+**How do I turn up logging for one component?** `PATCH` its log level, and set it back when you are done ([REST API](REST-API#controlling-the-running-system)).
 
 **Is `RECOVERING` an error?** No - the component lost a resource and is restoring it; it clears on its own. The only terminal states are `INITIALIZATION_ERROR` and `NON_FUNCTIONAL` ([[Architecture: Basics|Architecture-Basics]]).
 
 **What does active/standby failover look like?** A standby is hot; on failover its `role` flips from `STANDBY` to `ACTIVE` in seconds and it takes over ([[Architecture: Advanced|Architecture-Advanced]]).
 
-**It was working and now it is not - what do I do first?** Capture the evidence before you restart, per the [[#standard-diagnostic-procedure|standard diagnostic procedure]] above.
+**It was working and now it is not - what do I do first?** Capture the evidence before you restart, per the [standard diagnostic procedure](#standard-diagnostic-procedure) above.
 
 ---
 

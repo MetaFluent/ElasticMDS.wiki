@@ -123,7 +123,7 @@ Elastic MDS prevents that automatically, with no per-consumer tuning. It continu
 
 When a connection cannot sustain the offered rate, the platform engages in automatic mitigation efforts. In addition to any routine ongoing rebalancing activity, the orchestration service will prioritize efforts to mitigate the stress on slow consumer applications. These mitigation activities include connection `splitting` and, where feasible, load balancing. This activity is transparent to the consuming application and does not result in any data loss. If an application is still unable to keep up with the offered rate, update _conflation_ will engage automatically. Conflation reduces update flow by coalescing updates according to a configured formula or expression. Conflation will also disengage automatically when the offered update rate drops to a level the application can safely consume. Conflation is engaged/disengaged on a connection-by-connection basis.
 
-The result: one deployment serves demanding low-latency consumers and slower ones side by side, protects the fast consumers from a neighbor's problem, and stays stable through load bursts such as a market open. Whether conflation is engaged on a running system is visible in [[Operations: Monitoring & Diagnostics#resource-monitoring|resource monitoring]].
+The result: one deployment serves demanding low-latency consumers and slower ones side by side, protects the fast consumers from a neighbor's problem, and stays stable through load bursts such as a market open. Whether conflation is engaged on a running system is visible in [resource monitoring](Operations-Monitoring#resource-monitoring).
 
 ---
 

@@ -131,15 +131,15 @@ This is the same content each component writes to its startup **full report** on
 | `bundleVersion` | The component's version - what makes the entry a reference for *this* release. |
 | `name` | The setting's short name (the `<short-name>` half). |
 | `default` | The value shipped for this version - the reference value. |
-| `actual` | What it resolved to in this deployment: the default, unless an override changed it (see [[Configuration: Advanced#how-a-deployments-configuration-is-assembled|how values are assembled]]). |
+| `actual` | What it resolved to in this deployment: the default, unless an override changed it (see [how values are assembled](Configuration-Advanced#how-a-deployments-configuration-is-assembled)). |
 
-To scope the dump - by component with the `bundleName` regex, or to a single container with the `image=` predicate - see [[Configuration: Advanced#inspecting-the-effective-configuration-in-depth|inspecting the configuration in depth]].
+To scope the dump - by component with the `bundleName` regex, or to a single container with the `image=` predicate - see [inspecting the configuration in depth](Configuration-Advanced#inspecting-the-effective-configuration-in-depth).
 
 ---
 
 ## Settings vs the full configurable surface
 
-Not every property is one you are expected to touch. A curated subset is promoted as **settings** - the properties a deployment commonly adjusts - into the per-component settings files, in fully-qualified form, each with its description and default (this is [[Configuration: Basics|setting values]]). That subset is your starting point.
+Not every property is one you are expected to touch. A curated subset is promoted as **settings** - the properties a deployment commonly adjusts - into the per-component settings files, in fully-qualified form, each with its description and default (this is [[setting values|Configuration-Basics]]). That subset is your starting point.
 
 Behind it is the **full configurable surface**: each property in the annotated `config/defaults/` files, and everything the self-report returns. Any of these can be overridden - add its fully-qualified name to `deployment.properties` - even if it is not promoted as a setting. Reach past the settings only when you need a property they do not cover: the annotated file gives you its meaning and default, and the self-report gives you its current value.
 
