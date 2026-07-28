@@ -79,7 +79,7 @@ The exact property names live in [[Configuration: Reference|Configuration-Refere
 
 The **full** posture adds company single sign-on on top of tokens: people are sent to their company login and then make their own tokens. It is provisioned by supplying the login doorway's configuration and certificates; with them absent, the deployment stays at "tokens only". The mechanism is described in [[Security: Advanced|Security-Advanced]].
 
-**Operator files go under `resources/`.** The SAML configuration (its properties plus the service-provider keystore), the identity provider's certificate, and any customer-supplied certificates are operator files dropped into the deploy project's `deployment-config/resources/<bundle>/...`, resolved at runtime via `METAFLUENT_CONFIG_RESOURCES`. This is the one customer-editable area that survives upgrades. Files are bind-mounted live (visible on restart, no rebake) or frozen into a `-cfg-<tag>` image at bake. Keystore and certificate paths ship **empty by default** - must-supply-if-used.
+**Operator files go under `resources/rest.sso/`.** The SAML configuration (its `SAML.properties` plus the service-provider keystore), the identity provider's certificate, the doorway's own signing keystore, and any customer-supplied certificates are operator files dropped into the deploy project's `deployment-config/resources/rest.sso/`, resolved at runtime via `METAFLUENT_CONFIG_RESOURCES`. (`rest.sso` is a deliberately short directory name - the one exception to the fully-qualified `<component>` naming the rest of the config surface uses, kept short because these paths are hand-edited and documented.) This is the one customer-editable area that survives upgrades. Files are bind-mounted live (visible on restart, no rebake) or frozen into a `-cfg-<tag>` image at bake. Keystore and certificate paths ship **empty by default** - must-supply-if-used.
 
 **The SAML settings that matter:**
 
@@ -91,6 +91,13 @@ The **full** posture adds company single sign-on on top of tokens: people are se
 
 - The gateway is configured with the **doorway's public signing certificate** so it can validate single sign-on access tokens offline, with no call back to the doorway.
 - An **allowed-origins** list names the dashboard's origin(s) (development and production), since the dashboard calls the gateway cross-origin.
+
+**Two settings that must agree - silent-failure traps.** Two SSO values are split across the doorway and the gateway and have to be provisioned as **matched pairs**. A mismatch is not a startup error; it silently rejects every single sign-on token, so it is worth checking deliberately:
+
+- **Issuer and audience.** The doorway stamps each access token with an **issuer** and an intended **audience**; the gateway accepts a token only when its issuer and audience are the ones the gateway expects. The doorway's issued values and the gateway's expected values must be identical.
+- **Signing keypair and verifying certificate.** The doorway signs with the private key in its **signing keystore**; the gateway verifies offline against the **doorway's public certificate** (above). That certificate must be the public half of the doorway's signing keypair - if the two are not a matched pair, every signature check fails.
+
+Both pairs' property names are visible, per side, in the effective-configuration self-report (see [[Configuration: Basics|Configuration-Basics]]).
 
 ---
 

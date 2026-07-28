@@ -66,9 +66,9 @@ The cluster's parts chatter constantly with no person involved: a part starts an
 **The answer is two separate doors:**
 
 - The **people-door** - locked with login and personal tokens, on the public-facing port.
-- The **machine door** - used only by the cluster's own parts, on its **own listener bound to the private network**, locked a different way: each part carries a shared **cluster credential** that people never hold.
+- The **machine door** - used only by the cluster's own parts, on its **own separate listener** (which a deployment binds to the private network as a hardening step; by default it listens on all interfaces), locked a different way: each part carries a shared **cluster credential** that people never hold.
 
-The separation is the point. A stolen *people* token cannot reach cluster-internal coordination - wrong door, no credential. The cluster keeps coordinating even if the login/token system is unhealthy, because internal traffic does not depend on it. And the split is physical and provable to an auditor. Keeping the machine door off the public interface is what makes a stolen people-token unable even to *reach* it.
+The separation is the point. A stolen *people* token cannot reach cluster-internal coordination - wrong door, no credential. The cluster keeps coordinating even if the login/token system is unhealthy, because internal traffic does not depend on it. And the split is physical and provable to an auditor. The credential alone keeps a stolen people-token out even where the two doors share an interface - it carries no cluster credential; binding the machine door to the private network, a deployment hardening step, additionally puts it out of reach.
 
 **How strong the machine door's lock is** follows the same provision-what-you-need idea:
 
