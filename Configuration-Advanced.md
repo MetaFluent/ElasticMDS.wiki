@@ -92,12 +92,10 @@ The **full** posture adds company single sign-on on top of tokens: people are se
 - The gateway is configured with the **doorway's public signing certificate** so it can validate single sign-on access tokens offline, with no call back to the doorway.
 - An **allowed-origins** list names the dashboard's origin(s) (development and production), since the dashboard calls the gateway cross-origin.
 
-**Two settings that must agree - silent-failure traps.** Two SSO values are split across the doorway and the gateway and have to be provisioned as **matched pairs**. A mismatch is not a startup error; it silently rejects every single sign-on token, so it is worth checking deliberately:
+**The doorway and the gateway must agree on two values.** Single sign-on is configured on both sides - the doorway that issues access tokens and the gateway that verifies them - and two things have to match across them, or every single sign-on call is silently rejected:
 
-- **Issuer and audience.** The doorway stamps each access token with an **issuer** and an intended **audience**; the gateway accepts a token only when its issuer and audience are the ones the gateway expects. The doorway's issued values and the gateway's expected values must be identical.
-- **Signing keypair and verifying certificate.** The doorway signs with the private key in its **signing keystore**; the gateway verifies offline against the **doorway's public certificate** (above). That certificate must be the public half of the doorway's signing keypair - if the two are not a matched pair, every signature check fails.
-
-Both pairs' property names are visible, per side, in the effective-configuration self-report (see [[Configuration: Basics|Configuration-Basics]]).
+- **Issuer and audience.** The doorway stamps an issuer and an audience onto each access token, and the gateway rejects any token whose issuer or audience is not the value it expects. Both default to `metafluent-sso` and `metafluent-gateway`, so at their defaults they already agree - change the gateway's expected value only if you change the doorway's.
+- **The signing keypair.** The doorway signs tokens with its private key (its signing keystore); the gateway verifies them with the matching public certificate (the doorway's public signing certificate, above). They are one keypair - the certificate the gateway holds must be the public half of the doorway's keystore. A mismatched pair fails every verification.
 
 ---
 
