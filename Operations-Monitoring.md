@@ -50,9 +50,9 @@ curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/constituents/*/na
 ```
 
 ```json
-[[ { "name": "PacketProtocolServer [protocol=SessionProtocol]", "state": "FULLY_OPERATIONAL" },
+[ { "name": "PacketProtocolServer [protocol=SessionProtocol]", "state": "FULLY_OPERATIONAL" },
    { "name": "Projector",                                       "state": "RECOVERING" },
-   { "name": "Memory Monitor",                                  "state": "FULLY_OPERATIONAL" } ]]
+   { "name": "Memory Monitor",                                  "state": "FULLY_OPERATIONAL" } ]
 ```
 
 Here `Projector` is the one to chase; the rest are fine. Each `state` is one of:
