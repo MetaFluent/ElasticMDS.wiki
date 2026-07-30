@@ -24,9 +24,6 @@
 - [[Enable Tokens|Cookbook-Enable-Tokens]]
 - [[Enable SSO|Cookbook-Enable-SSO]]
 
-**Diagnostic Cookbook**
-- [[Tracing|Diagnostic-Cookbook]]
-
 **Deployment**
 - [[Basics|Deployment-Basics]]
 - [[Image Catalog|Image-Catalog]]
@@ -40,6 +37,9 @@
 - [[Troubleshooting & FAQ|Operations-Troubleshooting]]
 - [[AI-Assisted Troubleshooting|AI-Troubleshooting]]
 - [[API Token Administration|API-Token-Administration]]
+
+**Diagnostic Cookbook**
+- [[Tracing|Diagnostic-Cookbook]]
 
 **Developing Applications**
 - [[JMS|Develop-JMS]]
