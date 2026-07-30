@@ -20,9 +20,12 @@
 - [[Advanced|Configuration-Advanced]]
 - [[Reference|Configuration-Reference]]
 
-**Cookbook**
+**Configuration Cookbook**
 - [[Enable Tokens|Cookbook-Enable-Tokens]]
 - [[Enable SSO|Cookbook-Enable-SSO]]
+
+**Diagnostic Cookbook**
+- [[Tracing|Diagnostic-Cookbook]]
 
 **Deployment**
 - [[Basics|Deployment-Basics]]
