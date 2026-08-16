@@ -48,7 +48,7 @@ The primary path: extracted images, run natively. Full mechanics are in [[Deploy
 
 Each service looks for the gateway at `mf-api-gateway:9090` by default. Point it at your gateway host whatever way suits your environment: set `METAFLUENT_API_GATEWAY_HOST` (and `METAFLUENT_API_GATEWAY_PORT`) in the launch environment, set the same values in `deployment-config/`, or map the name in your own name resolution. The launcher prints the value in effect at startup.
 
-**Point the projector at its ETA server.** Set `com.metafluent.blueprint.rtc.content.adapter.eta.manager.etaServerHost` and `...etaServerPort` in `mf-projector-mds`'s `deployment-config/` - the shipped default, `eta-server-host:14002`, is a placeholder that will not resolve until you set it. There is no environment-variable override for this one, unlike the gateway host; it is a `deployment-config/` value. Running the ETA server on the same host as the projector? `localhost` is all you need.
+**Point the projector at its ETA server.** The ETA/MDS projector reads its feed from an ETA server given by `manager.etaServerHost` (port `etaServerPort`, default `14002`). It defaults to `localhost`, so if the feed runs on the same host as the projector there is nothing to set. For a feed on another host, set `METAFLUENT_ETA_SERVER_HOST` (or the property in `deployment-config/`) to its address.
 
 ### Isolation and redundancy, service by service
 
@@ -197,7 +197,7 @@ To evaluate the platform without a live feed, add the `mf-eta-simulator` image -
 |-------|------|---------|
 | `mf-eta-simulator` | Synthetic ETA data source | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent/deploy-mf-eta-simulator/releases/tag/MILESTONE-v6.0.0) |
 
-Run it the same way as everything else: as another `./run` package, another Compose service, or another `Deployment`. The Compose stanza is the same as in [[Static MDS|Cookbook-Deploy-Static-MDS#use-a-simulator]] - and so is pointing the projector at it: set `etaServerHost=localhost` (port `14002`, the default).
+Run it the same way as everything else: as another `./run` package, another Compose service, or another `Deployment`. The Compose stanza is the same as in [[Static MDS|Cookbook-Deploy-Static-MDS#use-a-simulator]] - and the projector already finds it at the `localhost` default, nothing to set.
 
 ---
 
