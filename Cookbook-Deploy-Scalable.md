@@ -170,7 +170,7 @@ To evaluate the platform without a live feed, add the `mf-eta-simulator` image, 
 ## Going further
 
 - [[Static MDS|Cookbook-Deploy-Static-MDS]] - the fixed-capacity starting point.
-- [[Fine-Grained|Cookbook-Deploy-Fine-Grained]] - run each service in its own container.
+- [[Fine-Grained|Cookbook-Deploy-Fine-Grained]] - run each service separately.
 - [[Static MDS with Compute|Cookbook-Deploy-Static-Compute]] - a fixed compute tier.
 - High availability: run the core services as an active/standby pair alongside scaling - see [[Architecture: Advanced|Architecture-Advanced#high-availability-activestandby]].
 

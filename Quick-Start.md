@@ -56,19 +56,14 @@ This `/etc/hosts` entry is all you need for this single-machine demo. For a perm
 
 ## Step 3 - Get the system
 
-Clone the deployment recipes and enter the `consolidated` one:
+This guide runs the [[Demo|Cookbook-Deploy-Demo]] entry from the **Deployment Cookbook** - the greatly simplified, two-image setup built for evaluation, ideal for a laptop or a single lab machine. Follow its Docker section now: save the `docker-compose.yml` it provides into a working directory, and stay in that directory for the rest of this guide.
 
-```
-git clone git@github.com:MetaFluent/docker-compositions.git
-cd docker-compositions/consolidated
-```
+The compose file runs **two containers**:
 
-The `consolidated` recipe is a `docker-compose.yml` that runs **two containers**:
-
-- **`mf-mds-consolidated`** - the entire Elastic MDS system in one container: the API gateway, the session / pub-sub / SQL query servers, the push and refresh distribution servers, and a market-data projector. This one container *is* your Elastic MDS.
+- **`mf-mds-consolidated`** - the entire Elastic MDS system in one image: the API gateway, the session / pub-sub / SQL query servers, the push and refresh distribution servers, and a market-data projector. This one container *is* your Elastic MDS.
 - **`mf-eta-simulator`** - a separate simulator that replays recorded market data (equities, indices) as a stream, so you have something to look at without connecting a real data source.
 
-> **Would rather not use Compose?** Compose is just a convenience for running the two pieces together. You can instead run each from its own deployment project - clone `deploy-mf-mds-consolidated` and `deploy-mf-eta-simulator` and start each with its provided `scripts/start` (and stop it with `scripts/stop`). Either route gives you the same running system, and in a real deployment the pieces need not share a host at all. This guide uses Compose purely for brevity.
+When you are ready to run Elastic MDS for real rather than evaluate it, [[Static MDS|Cookbook-Deploy-Static-MDS]] - also in the Deployment Cookbook - is the default way to get there: the same images, sized and placed the way a production deployment expects.
 
 ---
 

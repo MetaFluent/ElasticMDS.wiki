@@ -1,6 +1,6 @@
 # Deployment Cookbook: Fine-Grained
 
-The same platform as [[Static MDS|Cookbook-Deploy-Static-MDS]], with each service in its own container instead of the services consolidated together. Every service - session, pub/sub, SQL, orchestration, the gateway, admin, and each projector - runs on its own, so you can place it, size it, and make it redundant on its own terms.
+The same capabilities as [[Static MDS|Cookbook-Deploy-Static-MDS]], with each service running separately instead of consolidated together. Every service - session, pub/sub, SQL, orchestration, the gateway, admin, and each projector - runs on its own, so you can place it, size it, and make it redundant on its own terms.
 
 **Audience:** Architect, Operator. Choose this when you want isolation between services, or want to make individual services redundant.
 
@@ -10,7 +10,7 @@ This is the **Scalable, fine-grained, multi-homed** topology in [[Architecture: 
 
 ## The same images, three ways to run them
 
-The heavy lifting is done once. Every method below runs the **identical images** (`ghcr.io/metafluent/mf-*`) with the **identical `deployment-config/`** - only the way you launch them differs:
+Every method below runs the **identical images** (`ghcr.io/metafluent/mf-*`) with the **identical `deployment-config/`** - only the way you launch them differs:
 
 | Method | You launch it with | Ideal for |
 |--------|--------------------|-----------|
@@ -54,7 +54,7 @@ Because each service runs on its own, you can:
 
 - **Place it where it belongs** - put a service on its own host or network, so different services can sit on different role networks (control, private, client).
 - **Make it redundant on its own** - run two of any service that carries client state (session, pub/sub, SQL, orchestration) as an active/standby pair; one serves, the other stays hot and takes over in seconds. The mechanism is [[Architecture: Advanced|Architecture-Advanced#high-availability-activestandby]].
-- **Add projector capacity** - want more throughput, or a feed that keeps flowing if one projector restarts? Run another `mf-projector-mds`. Projectors can each carry a different set of feeds (`METAFLUENT_ETA_FEED_INCLUSIONS` / `METAFLUENT_ETA_FEED_EXCLUSIONS`), exactly as in [[Static MDS|Cookbook-Deploy-Static-MDS#serving-different-feeds-from-different-projectors]].
+- **Add projector capacity and resilience** - want more throughput, or a feed that keeps flowing if one projector restarts? Run another `mf-projector-mds`. Projectors can each carry a different set of feeds (`METAFLUENT_ETA_FEED_INCLUSIONS` / `METAFLUENT_ETA_FEED_EXCLUSIONS`), exactly as in [[Static MDS|Cookbook-Deploy-Static-MDS#serving-different-feeds-from-different-projectors]].
 
 ---
 

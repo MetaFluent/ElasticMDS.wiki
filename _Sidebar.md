@@ -7,6 +7,13 @@
 - [[Quick Start|Quick-Start]]
 - [[What's New in Elastic MDS|Whats-New]]
 
+**Deployment Cookbook**
+- [[Static MDS|Cookbook-Deploy-Static-MDS]]
+- [[Fine-Grained|Cookbook-Deploy-Fine-Grained]]
+- [[Static MDS with Compute|Cookbook-Deploy-Static-Compute]]
+- [[Scalable MDS|Cookbook-Deploy-Scalable]]
+- [[Demo|Cookbook-Deploy-Demo]]
+
 **Concepts**
 - [[Architecture: Basics|Architecture-Basics]]
 - [[Access Control|Access-Control]]
@@ -29,12 +36,6 @@
 - [[Image Catalog|Image-Catalog]]
 - [[Without Docker|Deployment-Without-Docker]]
 - [[Advanced|Deployment-Advanced]]
-
-**Deployment Cookbook**
-- [[Static MDS|Cookbook-Deploy-Static-MDS]]
-- [[Fine-Grained|Cookbook-Deploy-Fine-Grained]]
-- [[Static MDS with Compute|Cookbook-Deploy-Static-Compute]]
-- [[Scalable MDS|Cookbook-Deploy-Scalable]]
 
 **Operations**
 - [[Monitoring & Diagnostics|Operations-Monitoring]]

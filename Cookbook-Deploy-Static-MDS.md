@@ -10,7 +10,7 @@ This is the **Fixed-capacity, multi-homed** topology in [[Architecture: Advanced
 
 ## The same images, three ways to run them
 
-The heavy lifting is done once. Every method below runs the **identical images** (`ghcr.io/metafluent/mf-*`) with the **identical `deployment-config/`** - only the way you launch them differs:
+Every method below runs the **identical images** (`ghcr.io/metafluent/mf-*`) with the **identical `deployment-config/`** - only the way you launch them differs:
 
 | Method | You launch it with | Ideal for |
 |--------|--------------------|-----------|
@@ -244,7 +244,7 @@ Run it the same way as everything else: as another `./run` package, another Comp
 
 ## Going further
 
-- [[Fine-Grained|Cookbook-Deploy-Fine-Grained]] - run each service in its own container for isolation and per-service redundancy.
+- [[Fine-Grained|Cookbook-Deploy-Fine-Grained]] - run each service separately for isolation and per-service redundancy.
 - [[Static MDS with Compute|Cookbook-Deploy-Static-Compute]] - add a compute tier that derives computed content.
 - [[Scalable MDS|Cookbook-Deploy-Scalable]] - let the projector tier grow and shrink with load automatically.
 - High availability: run the core services as an active/standby pair - see [[Architecture: Advanced|Architecture-Advanced#high-availability-activestandby]] and [[Deployment: Advanced|Deployment-Advanced]].
