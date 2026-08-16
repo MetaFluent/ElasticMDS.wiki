@@ -206,6 +206,7 @@ Run it the same way as everything else: as another `./run` package, another Comp
 - [[Static MDS|Cookbook-Deploy-Static-MDS]] - the consolidated starting point this page decomposes.
 - [[Static MDS with Compute|Cookbook-Deploy-Static-Compute]] - add a compute tier that derives computed content.
 - [[Scalable MDS|Cookbook-Deploy-Scalable]] - let the projector tier grow and shrink with load automatically.
+- Serving real, entitled Refinitiv data? See [[Configure DACS|Cookbook-Configure-DACS]] to turn on authentication and entitlement checks.
 
 ---
 

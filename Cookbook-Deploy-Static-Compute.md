@@ -101,6 +101,7 @@ The same as [[Static MDS|Cookbook-Deploy-Static-MDS#use-a-simulator]] - add the 
 - [[Static MDS|Cookbook-Deploy-Static-MDS]] - the base deployment this extends.
 - [[Fine-Grained|Cookbook-Deploy-Fine-Grained]] - run each service separately.
 - [[Scalable MDS|Cookbook-Deploy-Scalable]] - let the projector and compute tiers grow and shrink with load automatically.
+- Serving real, entitled Refinitiv data? See [[Configure DACS|Cookbook-Configure-DACS]] to turn on authentication and entitlement checks.
 
 ---
 
