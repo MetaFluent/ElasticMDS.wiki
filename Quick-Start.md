@@ -4,9 +4,9 @@ This guide takes you from nothing to a **running Elastic MDS system streaming si
 
 Elastic MDS is a set of cooperating services. This guide runs them together on one machine using Docker Compose, because that is the quickest way to get going - but the services are not tied to Compose, or to any one machine (more on that below).
 
-> **What this is - and what it isn't.** This Quick Start runs Elastic MDS on a single host and feeds it with a simulator that replays recorded market data. It is the fastest way to see the system working and to explore it hands-on - an **evaluation and learning setup**. It is not how you would run Elastic MDS for real: a production system spreads its work across machines and scales the parts that need it. **[[Deployment: Basics|Deployment-Basics]]** describes those options.
+> **What this is - and what it isn't.** By default, this Quick Start brings up the same services, in the same shape, that a real Elastic MDS deployment runs - just on a single host, fed by a simulator instead of a live market-data feed. The simulator is the one throwaway piece; swap in a real ETA feed and what you built here keeps running. From there you grow out, not start over - more projectors, more hosts, redundancy - see [[Fine-Grained|Cookbook-Deploy-Fine-Grained]], [[Scalable MDS|Cookbook-Deploy-Scalable]], or **[[Deployment: Basics|Deployment-Basics]]** for the full picture. (Took the [[Demo|Cookbook-Deploy-Demo]] path in Step 3 instead? That one is the pure evaluation peek - a single all-in-one image, not the deployment shape.)
 
-**Audience:** anyone evaluating Elastic MDS. No prior MetaFluent knowledge assumed.
+**Audience:** anyone getting Elastic MDS running for the first time - whether you are already a MetaFluent user or brand new. No prior MetaFluent knowledge assumed.
 
 ---
 
@@ -56,14 +56,79 @@ This `/etc/hosts` entry is all you need for this single-machine demo. For a perm
 
 ## Step 3 - Get the system
 
-This guide runs the [[Demo|Cookbook-Deploy-Demo]] entry from the **Deployment Cookbook** - the greatly simplified, two-image setup built for evaluation, ideal for a laptop or a single lab machine. Follow its Docker section now: save the `docker-compose.yml` it provides into a working directory, and stay in that directory for the rest of this guide.
+Which path fits depends on where you are coming from:
 
-The compose file runs **two containers**:
+- **Upgrading from an existing MetaFluent product, or already a MetaFluent user?** Start with **Static MDS** below. It is the real deployment shape - the services you actually run - just brought up on a single host here with a simulator feeding it. This is the default path, and the rest of this guide follows it.
+- **New to MetaFluent and comfortable with Docker?** The [[Demo|Cookbook-Deploy-Demo]] cookbook entry - one all-in-one image plus the simulator - is the fastest peek, ideal for a laptop or a single lab machine. Follow its Docker section instead, then pick back up at Step 4 - the rest of this guide works either way, with the differences called out as you go.
 
-- **`mf-mds-consolidated`** - the entire Elastic MDS system in one image: the API gateway, the session / pub-sub / SQL query servers, the push and refresh distribution servers, and a market-data projector. This one container *is* your Elastic MDS.
-- **`mf-eta-simulator`** - a separate simulator that replays recorded market data (equities, indices) as a stream, so you have something to look at without connecting a real data source.
+### Static MDS (default)
 
-When you are ready to run Elastic MDS for real rather than evaluate it, [[Static MDS|Cookbook-Deploy-Static-MDS]] - also in the Deployment Cookbook - is the default way to get there: the same images, sized and placed the way a production deployment expects.
+Save this as `docker-compose.yml` in a working directory, and stay in that directory for the rest of this guide:
+
+```yaml
+services:
+
+  mf-api-gateway:
+    image: ghcr.io/metafluent/mf-api-gateway-cfg-stable:milestone
+    container_name: mf-api-gateway
+    network_mode: host
+    environment:
+      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+
+  mf-admin:
+    image: ghcr.io/metafluent/mf-admin-cfg-stable:milestone
+    container_name: mf-admin
+    network_mode: host
+    environment:
+      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+
+  mf-core-srvcs:
+    image: ghcr.io/metafluent/mf-core-srvcs-cfg-stable:milestone
+    container_name: mf-core-srvcs
+    network_mode: host
+    environment:
+      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+
+  mf-projector-mds:
+    image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
+    container_name: mf-projector-mds
+    network_mode: host
+    environment:
+      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
+      METAFLUENT_MAMA_DISABLED: "true"   # ETA-only for this guide
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+
+  mf-eta-simulator:
+    image: ghcr.io/metafluent/mf-eta-simulator-cfg-stable:milestone
+    container_name: mf-eta-simulator
+    network_mode: host
+    environment:
+      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+```
+
+The compose file runs **five services**:
+
+- **`mf-api-gateway`** - the REST entry point for the deployment; every check in this guide, and the wider docs, talks to it.
+- **`mf-admin`** - configuration storage (ResourceStore), the network registry, and the centralized log.
+- **`mf-core-srvcs`** - the session, SQL, and pub/sub query servers, plus the orchestration coordinator, packaged together.
+- **`mf-projector-mds`** - the market-data projector; sources content and serves it to the rest of the cluster.
+- **`mf-eta-simulator`** - a separate simulator that replays recorded market data (equities, indices) as a stream, so you have something to look at without connecting a real data source. The projector reaches it with nothing to set - its ETA server setting defaults to `localhost`.
+
+This is a single-projector, single-machine pass at the same deployment [[Static MDS|Cookbook-Deploy-Static-MDS]] describes in full - see that page for running more than one projector, splitting feeds across them, and the non-Docker and Kubernetes ways to run it.
 
 ---
 
@@ -76,7 +141,7 @@ export METAFLUENT_HOST_UID=$(id -u)
 docker compose up -d
 ```
 
-The **first** run downloads the images from `ghcr.io`, so it takes a few minutes; later runs start in seconds. When the command returns, both containers are launching.
+The **first** run downloads the images from `ghcr.io`, so it takes a few minutes; later runs start in seconds. When the command returns, every container is launching.
 
 ---
 
@@ -92,10 +157,15 @@ A healthy system responds like this - one entry per component, every one `FULLY_
 
 ```json
 [
-    { "name": "mf-mds-consolidated", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
-    { "name": "mf-eta-simulator",    "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" }
+    { "name": "mf-api-gateway",   "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-admin",         "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-core-srvcs",    "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-projector-mds", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-eta-simulator", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" }
 ]
 ```
+
+(Took the [[Demo|Cookbook-Deploy-Demo]] path instead? You will see just `mf-mds-consolidated` and `mf-eta-simulator` here - the same check, on the two-image setup.)
 
 You are looking for `state: FULLY_OPERATIONAL` on every component, including the `mf-eta-simulator`. If you see that, your Elastic MDS is up. (Drop the `/name,role,state,info` suffix to see the full detail for each component - host, image, memory and CPU stats, and its state history.)
 
@@ -123,7 +193,7 @@ To learn the subscription model - contexts, topics, message types, and how your 
 
 ## Step 7 - Stop the system
 
-From the `consolidated` directory:
+From the working directory where you saved `docker-compose.yml`:
 
 ```
 docker compose down
@@ -141,11 +211,13 @@ rm -rf logs/* data/*
 
 - **[[Architecture: Basics|Architecture-Basics]]** - the mental model: what just happened, and the handful of concepts everything builds on.
 - **[[JMS Application Development|Develop-JMS]]** - write your own subscribing or publishing application. If you have MetaFluent v5 code, start here - it still works.
-- **[[Deployment: Basics|Deployment-Basics]]** - how a real deployment differs from this single-host demo, and how to get there at your own pace.
+- **[[Deployment: Basics|Deployment-Basics]]** - how this single-host deployment grows into a full production layout, at your own pace.
 - **[[Operations: Monitoring & Diagnostics|Operations-Monitoring]]** - seeing what a running system is doing.
 
 ---
 
-## After the demo: running it for real
+## Growing this into a full deployment
 
-This single-host setup is for evaluation - seeing Elastic MDS work and learning how it fits together. A real deployment does not change the model: the same services run across more than one machine, and the components that carry the most load can be given more capacity. That move can be made incrementally. **[[Deployment: Basics|Deployment-Basics]]** describes the options and their trade-offs.
+If you followed the Static MDS path above, you already have the real deployment shape: the same services this guide just ran, on a single host, with a simulator standing in for a live feed. Growing it from here does not change that shape - swap the simulator for a real ETA feed, add projectors for throughput or resilience, and spread services across machines as you need to. **[[Fine-Grained|Cookbook-Deploy-Fine-Grained]]** and **[[Scalable MDS|Cookbook-Deploy-Scalable]]** cover the next steps; **[[Deployment: Basics|Deployment-Basics]]** covers the full model.
+
+Followed the [[Demo|Cookbook-Deploy-Demo]] path instead? **[[Static MDS|Cookbook-Deploy-Static-MDS]]** is where you pick up the real deployment shape.
