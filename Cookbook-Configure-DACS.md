@@ -79,4 +79,4 @@ The number of entries matches the number of MDS projectors you are running - the
 - [[Enable Tokens|Cookbook-Enable-Tokens]] - lock down the REST / management plane alongside DACS-authenticated client access.
 - [[Enable SSO|Cookbook-Enable-SSO]] - add company login on top of tokens.
 - [[Security: Basics|Security-Basics]] - how client and management access control fit together.
-- [[Static MDS|Cookbook-Deploy-Static-MDS]] - the deployment this recipe secures.
+- [[Static MDS|Cookbook-Deploy-Static-MDS]] - an example of a deployment this recipe secures.
