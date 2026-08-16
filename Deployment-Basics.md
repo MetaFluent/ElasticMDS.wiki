@@ -12,7 +12,7 @@ Three key concepts:
 
 - **Base images.** MetaFluent assembles various combinations of software features into container images and publishes them to the GitHub Container Registry (`ghcr.io`). A base image is **stock and unconfigured** - it contains the software but knows nothing about *your* deployment: your hosts, your data sources, your tuning. It is not meant to be run as-is. The [Image Catalog](Image-Catalog) lists the available images and what each is for.
 - **Deployment projects.** A deployment project (`deploy-mf-*`) is a Git repository you clone. It holds a **default configuration** for a base image, along with the scripts to operate it; you adapt that configuration for your needs. **This is the unit you operate** - the deployment project is how a stock base image becomes a configured, runnable service.
-- **Compositions.** A composition describes how a set of services is wired together and brought up as a running system. The `docker-compositions/consolidated` recipe the Quick Start used is a **Docker Compose** composition. Compositions are **worked templates** for the deployment topologies - a starting point you adapt for development, evaluation, and single-host use; production at scale runs the same service catalog on **Kubernetes**.
+- **Compositions.** A composition describes how a set of services is wired together and brought up as a running system. The Docker Compose file behind the [[Demo|Cookbook-Deploy-Demo]] entry in the Deployment Cookbook - the one the Quick Start used - is a **Docker Compose** composition. Compositions are **worked templates** for the deployment topologies - a starting point you adapt for development, evaluation, and single-host use; production at scale runs the same service catalog on **Kubernetes**.
 
 Which base images - and therefore which deployment projects - you need depends on the **topology** you are building, and a topology is driven by a few key decisions: whether it needs to **scale**, whether it uses **host networking**, and **how resilient** it must be and at **what granularity**. Those decisions, and the production-grade (including Kubernetes) topologies that follow from them, are the subject of [[Deployment: Advanced|Deployment-Advanced]].
 
@@ -42,6 +42,23 @@ A base image ships with sensible defaults, and it is a deliberate goal that as m
 
 ---
 
+## Setting up a DNS entry for your API Gateway
+
+Everything you do to monitor and control a running system goes through its **API gateway**, addressed throughout the documentation - and by built-in tools such as `sim-ctl` - by the convention name **`mf-api-gateway`** on port **9090**. The Quick Start mapped that name to `127.0.0.1` in `/etc/hosts` because everything ran on one machine. A real deployment needs the name to resolve from wherever your clients and operators are.
+
+The gateway listens on port 9090 on its host. Make `mf-api-gateway` resolve to that host's address in one of two ways:
+
+- **A DNS A record (preferred).** Add `mf-api-gateway` to your internal DNS, pointing at the gateway host's IP address. Every client and operator on the network then resolves it automatically, and every `http://mf-api-gateway:9090/...` command in these docs works unchanged from any machine.
+- **Per-client `/etc/hosts`.** Where you cannot (or need not) touch DNS, add the same mapping to `/etc/hosts` on each machine that talks to the gateway:
+
+  ```
+  echo "<gateway-host-ip> mf-api-gateway" | sudo tee -a /etc/hosts
+  ```
+
+Either way, the point is that the convention name - not `localhost`, not a raw IP - is what the docs and tools expect, so using it keeps every command portable across machines and deployments. (A topology with more than one gateway is a [[Deployment: Advanced|Deployment-Advanced]] concern.)
+
+---
+
 ## Running a deployment
 
 The operator workflow is clone, configure, start. For each deployment project your topology calls for:
@@ -61,23 +78,6 @@ scripts/stop
 ```
 
 Your configuration lives in the deployment project and is applied each time you start - edit it, `scripts/start` again, and your changes take effect. Repeat for each deployment project in your topology.
-
----
-
-## Setting up a DNS entry for your API Gateway
-
-Everything you do to monitor and control a running system goes through its **API gateway**, addressed throughout the documentation - and by built-in tools such as `sim-ctl` - by the convention name **`mf-api-gateway`** on port **9090**. The Quick Start mapped that name to `127.0.0.1` in `/etc/hosts` because everything ran on one machine. A real deployment needs the name to resolve from wherever your clients and operators are.
-
-The gateway listens on port 9090 on its host. Make `mf-api-gateway` resolve to that host's address in one of two ways:
-
-- **A DNS A record (preferred).** Add `mf-api-gateway` to your internal DNS, pointing at the gateway host's IP address. Every client and operator on the network then resolves it automatically, and every `http://mf-api-gateway:9090/...` command in these docs works unchanged from any machine.
-- **Per-client `/etc/hosts`.** Where you cannot (or need not) touch DNS, add the same mapping to `/etc/hosts` on each machine that talks to the gateway:
-
-  ```
-  echo "<gateway-host-ip> mf-api-gateway" | sudo tee -a /etc/hosts
-  ```
-
-Either way, the point is that the convention name - not `localhost`, not a raw IP - is what the docs and tools expect, so using it keeps every command portable across machines and deployments. (A topology with more than one gateway is a [[Deployment: Advanced|Deployment-Advanced]] concern.)
 
 ---
 
