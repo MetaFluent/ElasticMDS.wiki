@@ -28,6 +28,7 @@
 - [[Reference|Configuration-Reference]]
 
 **Configuration Cookbook**
+- [[Configure DACS|Cookbook-Configure-DACS]]
 - [[Enable Tokens|Cookbook-Enable-Tokens]]
 - [[Enable SSO|Cookbook-Enable-SSO]]
 
