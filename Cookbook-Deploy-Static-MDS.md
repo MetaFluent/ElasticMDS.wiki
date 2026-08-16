@@ -45,6 +45,8 @@ The primary path: extracted images, run natively. Full mechanics are in [[Deploy
 
 Each service looks for the gateway at `mf-api-gateway:9090` by default. Point it at your gateway host whatever way suits your environment: set `METAFLUENT_API_GATEWAY_HOST` (and `METAFLUENT_API_GATEWAY_PORT`) in the launch environment, set the same values in `deployment-config/`, or map the name in your own name resolution. The launcher prints the value in effect at startup.
 
+**Point the projector at its ETA server.** Set `com.metafluent.blueprint.rtc.content.adapter.eta.manager.etaServerHost` and `...etaServerPort` in `mf-projector-mds`'s `deployment-config/` - the shipped default, `eta-server-host:14002`, is a placeholder that will not resolve until you set it. There is no environment-variable override for this one, unlike the gateway host; it is a `deployment-config/` value. Running the ETA server on the same host as the projector? `localhost` is all you need.
+
 ### Adding capacity or resilience
 
 Capacity is set by how many `mf-projector-mds` instances you run. Want more throughput, or want a feed to keep flowing if one projector restarts? Install and start another `mf-projector-mds`. You choose the number and bring them up.
@@ -225,6 +227,8 @@ To evaluate the platform without a live feed, add the `mf-eta-simulator` image -
 | Image | Role | Release |
 |-------|------|---------|
 | `mf-eta-simulator` | Synthetic ETA data source | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent/deploy-mf-eta-simulator/releases/tag/MILESTONE-v6.0.0) |
+
+The simulator *is* the ETA server. On a single-host deployment, point the projector at it: set `etaServerHost=localhost` (port `14002`, the default).
 
 Run it the same way as everything else: as another `./run` package, another Compose service, or another `Deployment`. For Docker, add this service to the file above:
 

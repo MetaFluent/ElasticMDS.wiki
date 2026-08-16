@@ -35,6 +35,8 @@ The core and projector images are the **same** as every other deployment. Scalin
 
 See the [[Image Catalog|Image-Catalog]] for what each image contains. To try the platform without a live feed, add a simulator - see [Use a simulator](#use-a-simulator) below.
 
+**Point the projector at its ETA server before you scale it.** `mf-projector-mds` needs `com.metafluent.blueprint.rtc.content.adapter.eta.manager.etaServerHost` and `...etaServerPort` set in `deployment-config/` - the shipped default, `eta-server-host:14002`, is a placeholder that will not resolve until you set it, and there is no environment-variable override for this one. Because the container manager creates projector instances dynamically, set it once by baking it into the `mf-projector-mds` image (see [[Deployment: Basics|Deployment-Basics#building-a-self-contained-image]]) - every instance the container manager launches then already carries it.
+
 ---
 
 ## Docker Scalable

@@ -35,6 +35,8 @@ See the [[Image Catalog|Image-Catalog]] for what each image contains.
 
 Each service looks for the gateway at `mf-api-gateway:9090` by default. Point it at your gateway host whatever way suits you - set `METAFLUENT_API_GATEWAY_HOST` in the launch environment, or map the name in your own name resolution. On a single machine, both are just as easy.
 
+**Point `mf-mds-consolidated` at its ETA server.** In this demo that is the simulator, running on the same machine: set `com.metafluent.blueprint.rtc.content.adapter.eta.manager.etaServerHost=localhost` in `deployment-config/` (port `14002`, the default) before starting `mf-mds-consolidated`. The shipped default, `eta-server-host`, is a placeholder that will not resolve on its own, and there is no environment-variable override for this one - it is a `deployment-config/` value.
+
 ---
 
 ## Docker Demo

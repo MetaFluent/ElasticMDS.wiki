@@ -10,7 +10,7 @@ The compute tier is the projector tier used as a **compute node**, described in 
 
 ## The same images, three ways to run them
 
-This is the Static MDS deployment with one image added, `mf-projector-compute`. Everything from [[Static MDS|Cookbook-Deploy-Static-MDS]] applies unchanged; below is the delta.
+This is the Static MDS deployment with one image added, `mf-projector-compute`. Everything from [[Static MDS|Cookbook-Deploy-Static-MDS]] applies unchanged, including [[pointing its MDS projectors at their ETA server|Cookbook-Deploy-Static-MDS#conventional-static-mds]]; below is the delta.
 
 | Method | You launch it with | Ideal for |
 |--------|--------------------|-----------|
