@@ -9,7 +9,7 @@ DACS - Refinitiv's Data Access Control System - authenticates client sessions an
 
 ## Before you start
 
-- DACS ships **off** by default - a fresh deployment serves ETA content without authenticating or entitling sessions until you turn it on.
+- DACS ships **off** by default.
 - It applies to any ETA/MDS-bearing deployment - `deploy-mf-projector-mds`, `deploy-mf-projector-eta`, or `deploy-mf-mds-consolidated` - under the generic project name `deploy-mf-<xxx>` below. The property names are identical in each; only the project you edit changes.
 - Three files, all under `deploy-mf-<xxx>/deployment-config/`:
   - **`deployment.properties`** - the entry point; the two switches below live here.
