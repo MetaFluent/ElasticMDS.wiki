@@ -53,6 +53,27 @@ DACS - Refinitiv's Data Access Control System - authenticates client sessions an
 
 ---
 
+## Verify
+
+Ask the gateway for the DACS controller on every MDS projector. `~` is a **like** (pattern) operator, so `container.image~mds` matches every MDS projector image variant - `mf-projector-mds`, its feed-split variants, and `mf-mds-consolidated` alike:
+
+```
+curl -s "http://mf-api-gateway:9090/api/application-state/v1/container.image~mds/constituents/name~DACSAuthnzDomainController/name,state,info"
+```
+
+A deployment with DACS enabled responds like this - one inner array per matching projector, each showing the controller `FULLY_OPERATIONAL`:
+
+```json
+[
+    [ { "name": "DACSAuthnzDomainController", "state": "FULLY_OPERATIONAL", "info": "DACS Adapter is enabled" } ],
+    [ { "name": "DACSAuthnzDomainController", "state": "FULLY_OPERATIONAL", "info": "DACS Adapter is enabled" } ]
+]
+```
+
+The number of entries matches the number of MDS projectors you are running - the two above correspond to a two-projector, feed-split deployment.
+
+---
+
 ## Where to go next
 
 - [[Enable Tokens|Cookbook-Enable-Tokens]] - lock down the REST / management plane alongside DACS-authenticated client access.
