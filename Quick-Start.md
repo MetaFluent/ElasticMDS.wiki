@@ -58,77 +58,8 @@ This `/etc/hosts` entry is all you need for this single-machine demo. For a perm
 
 Which path fits depends on where you are coming from:
 
-- **Upgrading from an existing MetaFluent product, or already a MetaFluent user?** Start with **Static MDS** below. It is the real deployment shape - the services you actually run - just brought up on a single host here with a simulator feeding it. This is the default path, and the rest of this guide follows it.
-- **New to MetaFluent and comfortable with Docker?** The [[Demo|Cookbook-Deploy-Demo]] cookbook entry - one all-in-one image plus the simulator - is the fastest peek, ideal for a laptop or a single lab machine. Follow its Docker section instead, then pick back up at Step 4 - the rest of this guide works either way, with the differences called out as you go.
-
-### Static MDS (default)
-
-Save this as `docker-compose.yml` in a working directory, and stay in that directory for the rest of this guide:
-
-```yaml
-services:
-
-  mf-api-gateway:
-    image: ghcr.io/metafluent/mf-api-gateway-cfg-stable:milestone
-    container_name: mf-api-gateway
-    network_mode: host
-    environment:
-      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
-    volumes:
-      - ./logs:/app/logs
-      - ./data:/app/data
-
-  mf-admin:
-    image: ghcr.io/metafluent/mf-admin-cfg-stable:milestone
-    container_name: mf-admin
-    network_mode: host
-    environment:
-      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
-    volumes:
-      - ./logs:/app/logs
-      - ./data:/app/data
-
-  mf-core-srvcs:
-    image: ghcr.io/metafluent/mf-core-srvcs-cfg-stable:milestone
-    container_name: mf-core-srvcs
-    network_mode: host
-    environment:
-      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
-    volumes:
-      - ./logs:/app/logs
-      - ./data:/app/data
-
-  mf-projector-mds:
-    image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
-    container_name: mf-projector-mds
-    network_mode: host
-    environment:
-      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
-      METAFLUENT_MAMA_DISABLED: "true"   # ETA-only for this guide
-    volumes:
-      - ./logs:/app/logs
-      - ./data:/app/data
-
-  mf-eta-simulator:
-    image: ghcr.io/metafluent/mf-eta-simulator-cfg-stable:milestone
-    container_name: mf-eta-simulator
-    network_mode: host
-    environment:
-      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
-    volumes:
-      - ./logs:/app/logs
-      - ./data:/app/data
-```
-
-The compose file runs **five services**:
-
-- **`mf-api-gateway`** - the REST entry point for the deployment; every check in this guide, and the wider docs, talks to it.
-- **`mf-admin`** - configuration storage (ResourceStore), the network registry, and the centralized log.
-- **`mf-core-srvcs`** - the session, SQL, and pub/sub query servers, plus the orchestration coordinator, packaged together.
-- **`mf-projector-mds`** - the market-data projector; sources content and serves it to the rest of the cluster.
-- **`mf-eta-simulator`** - a separate simulator that replays recorded market data (equities, indices) as a stream, so you have something to look at without connecting a real data source. The projector reaches it with nothing to set - its ETA server setting defaults to `localhost`.
-
-This is a single-projector, single-machine pass at the same deployment [[Static MDS|Cookbook-Deploy-Static-MDS]] describes in full - see that page for running more than one projector, splitting feeds across them, and the non-Docker and Kubernetes ways to run it.
+- **Upgrading from an existing MetaFluent product, or already a MetaFluent user?** Follow [[Static MDS|Cookbook-Deploy-Static-MDS#docker-static-mds]]'s Docker section, then add the simulator from its [[Use a simulator|Cookbook-Deploy-Static-MDS#use-a-simulator]] section, so there is data to watch in Step 6. Save that compose file into a working directory, stay there, and continue at Step 4. This is the default path, and the rest of this guide follows it.
+- **New to MetaFluent and comfortable with Docker?** Follow the [[Demo|Cookbook-Deploy-Demo#docker-demo]] Docker section instead, then pick back up at Step 4 - the rest of this guide works either way, with the differences called out as you go.
 
 ---
 
@@ -157,11 +88,12 @@ A healthy system responds like this - one entry per component, every one `FULLY_
 
 ```json
 [
-    { "name": "mf-api-gateway",   "role": "n/a",    "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
-    { "name": "mf-admin",         "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
-    { "name": "mf-core-srvcs",    "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
-    { "name": "mf-projector-mds", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
-    { "name": "mf-eta-simulator", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" }
+    { "name": "mf-api-gateway",         "role": "n/a",    "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-admin",               "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-core-srvcs",          "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-projector-mds-bpipe", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-projector-mds-other", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-eta-simulator",       "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" }
 ]
 ```
 
