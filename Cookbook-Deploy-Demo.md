@@ -4,7 +4,7 @@ The fastest way to see Elastic MDS running: one image with the entire system ins
 
 **Audience:** anyone evaluating Elastic MDS. Start here to see the platform working, then move to [[Static MDS|Cookbook-Deploy-Static-MDS]] when you are ready for a real deployment.
 
-This is the **Consolidated** topology in [[Architecture: Advanced|Architecture-Advanced#deployment-topologies]] - read that for the full picture; install here first and learn the details later.
+This is the **Consolidated** topology in [[Architecture: Advanced|Architecture-Advanced#consolidated]] - read that for the full picture; install here first and learn the details later.
 
 ---
 

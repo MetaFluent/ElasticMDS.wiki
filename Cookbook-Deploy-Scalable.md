@@ -4,7 +4,7 @@ The projector tier **grows and shrinks with load automatically**. Instead of siz
 
 **Audience:** Architect, Operator. Choose this when load is elastic and you want capacity to track demand.
 
-This is the **Scalable, multi-homed** topology in [[Architecture: Advanced|Architecture-Advanced#auto-scaling]] - read that for the full picture; install here first and learn the details later.
+This is the **Scalable, multi-homed** topology in [[Architecture: Advanced|Architecture-Advanced#scalable-multi-homed]] - read that for the full picture; install here first and learn the details later.
 
 ---
 

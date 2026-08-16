@@ -4,7 +4,7 @@ The simplest real deployment: the core query services plus a set of MDS projecto
 
 **Audience:** Architect, Operator. The place to start a first production-style install.
 
-This is the **Fixed-capacity, multi-homed** topology in [[Architecture: Advanced|Architecture-Advanced#deployment-topologies]] - read that for the full picture; install here first and learn the details later.
+This is the **Fixed-capacity, multi-homed** topology in [[Architecture: Advanced|Architecture-Advanced#fixed-capacity-multi-homed]] - read that for the full picture; install here first and learn the details later.
 
 ---
 
@@ -253,7 +253,7 @@ Run it the same way as everything else: as another `./run` package, another Comp
 
 ## Where to go next
 
-- [[Architecture: Advanced|Architecture-Advanced#deployment-topologies]] - the topology this page deploys, and why.
+- [[Architecture: Advanced|Architecture-Advanced#fixed-capacity-multi-homed]] - the topology this page deploys, and why.
 - [[Deployment: Without Docker|Deployment-Without-Docker]] - the conventional install mechanics in full.
 - [[Image Catalog|Image-Catalog]] - what each image contains.
 - [[Configuration: Basics|Configuration-Basics]] - what the configuration you supply contains.

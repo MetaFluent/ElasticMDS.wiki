@@ -4,7 +4,7 @@ The same capabilities as [[Static MDS|Cookbook-Deploy-Static-MDS]], with each se
 
 **Audience:** Architect, Operator. Choose this when you want isolation between services, or want to make individual services redundant.
 
-This is the **Scalable, fine-grained, multi-homed** topology in [[Architecture: Advanced|Architecture-Advanced#deployment-topologies]] run at fixed capacity - read that for the full picture; install here first and learn the details later.
+This is the **Scalable, fine-grained, multi-homed** topology in [[Architecture: Advanced|Architecture-Advanced#scalable-fine-grained-multi-homed]] run at fixed capacity - read that for the full picture; install here first and learn the details later.
 
 ---
 
@@ -209,7 +209,7 @@ Run it the same way as everything else: as another `./run` package, another Comp
 
 ## Where to go next
 
-- [[Architecture: Advanced|Architecture-Advanced#deployment-topologies]] - the topology this page deploys, and why.
+- [[Architecture: Advanced|Architecture-Advanced#scalable-fine-grained-multi-homed]] - the topology this page deploys, and why.
 - [[Deployment: Without Docker|Deployment-Without-Docker]] - the conventional install mechanics in full.
 - [[Image Catalog|Image-Catalog]] - what each image contains.
 - [[Configuration: Basics|Configuration-Basics]] - what the configuration you supply contains.
