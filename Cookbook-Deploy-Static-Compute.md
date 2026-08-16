@@ -106,6 +106,7 @@ The same as [[Static MDS|Cookbook-Deploy-Static-MDS#use-a-simulator]] - add the 
 
 ## Where to go next
 
+- [[Confirm it's running|Operations-Monitoring#is-the-system-healthy]] - check every component's health once the deployment is up.
 - [[Architecture: Advanced|Architecture-Advanced#a-cost-boundary-too]] - the projector tier as a compute node.
 - [[Image Catalog|Image-Catalog#computed-content]] - the compute image and its libraries.
 - [[Deployment: Without Docker|Deployment-Without-Docker]] - the conventional install mechanics in full.

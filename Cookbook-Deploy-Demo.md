@@ -75,6 +75,7 @@ services:
 
 ## Where to go next
 
+- [[Confirm it's running|Operations-Monitoring#is-the-system-healthy]] - check every component's health once the deployment is up.
 - [[Static MDS|Cookbook-Deploy-Static-MDS]] - the next step toward a real deployment: the core services and a projector pool you size yourself.
 - [[Architecture: Basics|Architecture-Basics]] - the mental model behind what you just ran.
 - [[Image Catalog|Image-Catalog]] - what each image contains.

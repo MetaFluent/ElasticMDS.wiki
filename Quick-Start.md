@@ -157,13 +157,15 @@ A healthy system responds like this - one entry per component, every one `FULLY_
 
 ```json
 [
-    { "name": "mf-api-gateway",   "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-api-gateway",   "role": "n/a",    "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
     { "name": "mf-admin",         "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
     { "name": "mf-core-srvcs",    "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
     { "name": "mf-projector-mds", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
     { "name": "mf-eta-simulator", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" }
 ]
 ```
+
+The gateway shows `role: n/a` - it has no active/standby role, so that is normal, not a problem. Everything else shows `ACTIVE` because nothing here is running redundantly yet.
 
 (Took the [[Demo|Cookbook-Deploy-Demo]] path instead? You will see just `mf-mds-consolidated` and `mf-eta-simulator` here - the same check, on the two-image setup.)
 

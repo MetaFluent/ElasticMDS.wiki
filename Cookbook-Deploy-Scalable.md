@@ -180,6 +180,7 @@ To evaluate the platform without a live feed, add the `mf-eta-simulator` image, 
 
 ## Where to go next
 
+- [[Confirm it's running|Operations-Monitoring#is-the-system-healthy]] - check every component's health once the deployment is up.
 - [[Architecture: Advanced|Architecture-Advanced#auto-scaling]] - how scaling decides, and the scaling policy.
 - [[Deployment: Advanced|Deployment-Advanced]] - running the scalable topologies.
 - [[Image Catalog|Image-Catalog]] - what each image contains.

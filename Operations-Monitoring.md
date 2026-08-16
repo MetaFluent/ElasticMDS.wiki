@@ -19,12 +19,15 @@ What "healthy" means depends on the component's **role**:
 - An **`ACTIVE`** component - or one with no active/standby role, shown as `n/a` - should be `FULLY_OPERATIONAL`.
 - A **`STANDBY`** component is healthy at **`RESOURCE_COMPLETE`**: it is hot and ready, deliberately holding back from serving until it is promoted. A standby is *not* `FULLY_OPERATIONAL`, and that is correct (see [active/standby](Architecture-Advanced#high-availability-activestandby)).
 
-In a non-redundant deployment, every component is `ACTIVE` and `FULLY_OPERATIONAL`:
+In a non-redundant deployment, every component is `FULLY_OPERATIONAL`, each `ACTIVE` or `n/a` as above - here, a Static MDS deployment with two feed-partitioned projectors:
 
 ```json
 [
-    { "name": "mf-mds-consolidated", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
-    { "name": "mf-eta-simulator",    "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" }
+    { "name": "mf-api-gateway",         "role": "n/a",    "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-core-srvcs",          "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-projector-mds-bpipe", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-projector-mds-other", "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" },
+    { "name": "mf-admin",               "role": "ACTIVE", "state": "FULLY_OPERATIONAL", "info": "All constituents fully operational" }
 ]
 ```
 

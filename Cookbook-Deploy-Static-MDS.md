@@ -257,6 +257,7 @@ Run it the same way as everything else: as another `./run` package, another Comp
 
 ## Where to go next
 
+- [[Confirm it's running|Operations-Monitoring#is-the-system-healthy]] - check every component's health once the deployment is up.
 - [[Architecture: Advanced|Architecture-Advanced#fixed-capacity-multi-homed]] - the topology this page deploys, and why.
 - [[Deployment: Without Docker|Deployment-Without-Docker]] - the conventional install mechanics in full.
 - [[Image Catalog|Image-Catalog]] - what each image contains.
