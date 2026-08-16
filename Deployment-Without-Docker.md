@@ -47,8 +47,6 @@ export JAVA_HOME=/usr/lib/jvm/java-17
 
 `run` runs as the invoking account - a service user of your choosing - and launches the application in the **foreground**, which is what a service manager expects. If `JAVA_HOME` is not set, it stops with a clear error rather than guessing. `logs/` must be writable by the account you run as.
 
-The package uses **host networking** and does not include an RDBMS content adapter.
-
 ---
 
 ## Packaging for a managed install

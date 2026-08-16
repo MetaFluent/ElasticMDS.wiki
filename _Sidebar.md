@@ -30,6 +30,12 @@
 - [[Without Docker|Deployment-Without-Docker]]
 - [[Advanced|Deployment-Advanced]]
 
+**Deployment Cookbook**
+- [[Static MDS|Cookbook-Deploy-Static-MDS]]
+- [[Fine-Grained|Cookbook-Deploy-Fine-Grained]]
+- [[Static MDS with Compute|Cookbook-Deploy-Static-Compute]]
+- [[Scalable MDS|Cookbook-Deploy-Scalable]]
+
 **Operations**
 - [[Monitoring & Diagnostics|Operations-Monitoring]]
 - [[Logging|Operations-Logging]]
