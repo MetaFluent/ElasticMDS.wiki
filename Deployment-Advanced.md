@@ -83,9 +83,9 @@ The gateway does not use the data-server transport; it has its own, simpler host
 
 ## Deployment topologies
 
-The same service catalog runs in all of them (see the topology diagrams in [[Architecture: Advanced|Architecture-Advanced]]); what changes is the networking. Compositions are **worked templates** for these; **Kubernetes is the production substrate**.
+The same service catalog runs in all of them (see the topology diagrams in [[Architecture: Advanced|Architecture-Advanced]]); what changes is the networking. Conventional, Docker, and Kubernetes are peer run methods - the conventional host install is the primary path; compositions are **worked templates** for Docker; **Kubernetes is the production substrate** at scale.
 
-**Eclipse / developer.** No networks; wildcard bind; the bound IP is the dev machine's own address, reachable because the client is local. Nothing network-specific to set.
+**Conventional (host install).** No container, no network namespace to cross - each process binds directly on the host's own interfaces. Wildcard bind; the bound IP *is* the host IP, reachable by external clients at the host's address, the same as Docker host networking below. Nothing to set for a single-host or local-client deployment; no `METAFLUENT_HOST_UID`, no logical networks required. See [[Deployment: Without Docker|Deployment-Without-Docker]] for the install mechanics.
 
 **Docker, host networking** (`consolidated`, `scalable`, `static`). Containers share the host stack; wildcard bind; the bound IP *is* the host IP, reachable by external clients at the host's address. Requires `METAFLUENT_HOST_UID`; no logical networks.
 
