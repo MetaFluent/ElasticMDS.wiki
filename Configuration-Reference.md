@@ -59,6 +59,8 @@ docker exec <container> cat /app/config/defaults/com.metafluent.blueprint.rtc.se
 id=$(docker create <image>); docker cp "$id":/app/config/defaults ./config-defaults; docker rm "$id"
 ```
 
+Running a conventional installation package instead of Docker? The same annotated files sit under `app/config/defaults/` in the unpacked tree - just read them directly, no Docker required (see [[Deployment: Without Docker|Deployment-Without-Docker]]).
+
 Note the version stamp in the header (`from version 6.3.0`): the file documents *exactly* the settings and defaults of the component version in that image.
 
 ---

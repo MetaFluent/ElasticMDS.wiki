@@ -8,7 +8,7 @@ The [[Quick Start|Quick-Start]] brought a whole system up with a couple of copy-
 
 ## What a deployment is made of
 
-Three key concepts:
+A deployment is a set of services you run - the same base images and the same `deployment-config/`, whether you run them conventionally as native host processes, under Docker, or under Kubernetes. Three key concepts:
 
 - **Base images.** MetaFluent assembles various combinations of software features into container images and publishes them to the GitHub Container Registry (`ghcr.io`). A base image is **stock and unconfigured** - it contains the software but knows nothing about *your* deployment: your hosts, your data sources, your tuning. It is not meant to be run as-is. The [Image Catalog](Image-Catalog) lists the available images and what each is for.
 - **Deployment projects.** A deployment project (`deploy-mf-*`) is a Git repository you clone. It holds a **default configuration** for a base image, along with the scripts to operate it; you adapt that configuration for your needs. **This is the unit you operate** - the deployment project is how a stock base image becomes a configured, runnable service.
@@ -61,6 +61,8 @@ Either way, the point is that the convention name - not `localhost`, not a raw I
 
 ## Running a deployment
 
+A deployment project runs three ways - **conventionally** as a native host process, under **Docker**, or under **Kubernetes** - the same base image and the same `deployment-config/` in each case, only the launch mechanism differs. The [[Static MDS|Cookbook-Deploy-Static-MDS]] and [[Demo|Cookbook-Deploy-Demo]] cookbook pages walk through all three for a concrete deployment; the conventional route is the installation-package launcher covered in [[Deployment: Without Docker|Deployment-Without-Docker]]. What follows is the `deploy-mf-<service>` / `scripts/start` workflow, one way to bring a service up under Docker.
+
 The operator workflow is clone, configure, start. For each deployment project your topology calls for:
 
 ```
@@ -71,7 +73,7 @@ cd deploy-<service>
 scripts/start
 ```
 
-`scripts/start` pulls the stock base image from `ghcr.io` (the first time) and runs it with your deployment configuration **mounted into the container** at start; the image itself stays stock. Stop it with:
+`scripts/start` pulls the stock base image from `ghcr.io` (the first time) and runs it with your deployment configuration applied; the image itself stays stock. Stop it with:
 
 ```
 scripts/stop

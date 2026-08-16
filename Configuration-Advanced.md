@@ -68,7 +68,7 @@ REST / management access control is **presence-based**: it is not a strictness s
 
 **Applying it - two ways, one image.** The token config sits alongside the existing gateway on/off and DACS on/off choices, so it is the **same one image** either way:
 
-- **As a deployment choice (default).** Supply the store config on the gateway service in the deployment (`docker-compose.yml`, or the equivalent `$(ENV)` / mounted files on Kubernetes) and restart the container - no rebake.
+- **As a deployment choice (default).** Supply the store config on the gateway service in the deployment - `deployment.properties` for a conventional install, `docker-compose.yml` for Docker, or the equivalent `$(ENV)` / mounted files on Kubernetes - and restart it. No rebake.
 - **Baked into the image.** Freeze the provisioning into a `-cfg-<tag>` image (the same `--config-tag` freeze used for every other config choice) so it cannot be changed downstream - for example a bank shipping an image pinned to "tokens only".
 
 The exact property names live in [[Configuration: Reference|Configuration-Reference]].

@@ -10,7 +10,7 @@ Advanced topics for architects and operators, beyond the [[Architecture: Basics|
 
 Elastic MDS keeps a deployment available through three complementary mechanisms, coarsest to finest. They are independent, and a deployment combines the ones it needs:
 
-- **Automatic restart.** The deployment substrate - Docker or Kubernetes - restarts a container that fails, and the other services tolerate a peer's brief absence and reconnect when it returns. Every deployment gets this baseline.
+- **Automatic restart.** The deployment substrate - Docker, Kubernetes, or a conventional service manager such as `systemd` - restarts a service that fails, and the other services tolerate a peer's brief absence and reconnect when it returns. Every deployment gets this baseline.
 - **Active/standby.** The services that must not blink can run as hot standby pairs that take over in seconds (below).
 - **Auto-scaling.** The projector tier grows and shrinks with load, so capacity tracks demand rather than being fixed at provisioning time (below).
 
@@ -28,11 +28,11 @@ The functional services that must behave as a single logical instance - the sess
 
 **Projectors are different.** The projectors that ingest content all run **active together** - there is no idle standby. Where exactly one instance must own a piece of shared work, that coordination is handled internally, so nothing is duplicated and nothing is left unserved.
 
-**Infrastructure components** - the API gateway and admin services - are *not* run active/standby. They rely on the deployment environment (Docker or Kubernetes) to restart them if they fail, and the functional services tolerate their brief absence.
+**Infrastructure components** - the API gateway and admin services - are *not* run active/standby. They rely on the deployment environment (Docker, Kubernetes, or `systemd` for a conventional install) to restart them if they fail, and the functional services tolerate their brief absence.
 
 ### How it manifests
 
-Every instance reports its **role** over the gateway - `ACTIVE`, `STANDBY`, or `NEGOTIATING` while an election is in progress. The role is per-container, so a redundant pair shows up as two instances of the same service, one `ACTIVE` and one `STANDBY`:
+Every instance reports its **role** over the gateway - `ACTIVE`, `STANDBY`, or `NEGOTIATING` while an election is in progress. The role is per-instance, so a redundant pair shows up as two instances of the same service, one `ACTIVE` and one `STANDBY`:
 
 ```
 curl -s "http://mf-api-gateway:9090/api/application-state/v1/*/name,role,state"
@@ -62,7 +62,7 @@ Elastic MDS runs the **same set of services** in every deployment. What changes 
 
 ![Consolidated topology](./topology-consolidated-brand.svg)
 
-- The entire client-facing and control surface collapses into a single container - gateway, session, pub/sub, SQL, push, refresh, and a data-tier projector, all co-resident.
+- The entire client-facing and control surface collapses into a single image - gateway, session, pub/sub, SQL, push, refresh, and a data-tier projector, all co-resident.
 - Clients reach it through published host ports. The simplest to stand up - ideal for development, labs, and small footprints.
 
 ### Fixed-capacity, multi-homed
@@ -91,7 +91,7 @@ Elastic MDS runs the **same set of services** in every deployment. What changes 
 
 ![Scalable fine-grained multi-homed topology](./topology-finegrained-brand.svg)
 
-- Every service runs in its own container - the most decomposed arrangement - across separate role networks (control, private, client).
+- Every service runs separately - the most decomposed arrangement - across separate role networks (control, private, client).
 - Maximum isolation, and it lets each service be scaled or made redundant independently. This is what a redundant production cluster looks like.
 
 ### Resilient, scalable, fine-grained, multi-homed
@@ -107,7 +107,7 @@ This is the point that matters for running the system: **operationally, the topo
 
 Only three things actually differ when you operate one versus another:
 
-- **How many containers you watch** - a few (aggregated) versus many (fine-grained).
+- **How many instances you watch** - a few (aggregated) versus many (fine-grained).
 - **Whether services are redundant.** A redundant deployment runs active/standby pairs; those show up as two same-named instances, one `ACTIVE` and one `STANDBY`. **Not every deployment is redundant** - many run a single instance of each service.
 - **Whether the projector tier scales** - a scalable topology adds and removes projector replicas through `mf-dcm`.
 

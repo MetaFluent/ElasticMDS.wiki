@@ -17,7 +17,7 @@ by the `stable` tag.
 
 ## Client-facing query services
 
-The services a client application connects to. A deployment runs these as separate containers, or
+The services a client application connects to. A deployment runs these separately, or
 uses the consolidated image that packages them together.
 
 | Image | What it is / includes | Deploy project |
@@ -25,7 +25,7 @@ uses the consolidated image that packages them together.
 | `mf-session` | Terminates and authenticates client connections and issues the session identity the other services trust. | [`deploy-mf-session`](https://github.com/MetaFluent/deploy-mf-session) |
 | `mf-sql` | Serves SQL (relational) queries over the client protocol. | [`deploy-mf-sql`](https://github.com/MetaFluent/deploy-mf-sql) |
 | `mf-pubsub` | Serves publish/subscribe (topic) subscriptions over the client protocol. | [`deploy-mf-pubsub`](https://github.com/MetaFluent/deploy-mf-pubsub) |
-| `mf-core-srvcs` | The session, SQL, and pub/sub services plus the orchestration coordinator, packaged in a single container - the consolidated alternative to running them separately. | [`deploy-mf-core-srvcs`](https://github.com/MetaFluent/deploy-mf-core-srvcs) |
+| `mf-core-srvcs` | The session, SQL, and pub/sub services plus the orchestration coordinator, packaged in a single image - the consolidated alternative to running them separately. | [`deploy-mf-core-srvcs`](https://github.com/MetaFluent/deploy-mf-core-srvcs) |
 
 ---
 
@@ -93,11 +93,11 @@ Cluster-wide services a deployment needs regardless of its content.
 
 ## All-in-one and evaluation
 
-Single-container images for evaluation, labs, and small footprints.
+Single-image deployments for evaluation, labs, and small footprints.
 
 | Image | What it is / includes | Deploy project |
 |-------|-----------------------|----------------|
-| `mf-mds-consolidated` | A complete market-data server in one container - session, SQL, pub/sub, push and refresh distribution, orchestration, entitlements, configuration storage, and the ETA/MAMA content adapters. The image the [Quick Start](Quick-Start) runs, and the place to start evaluating Elastic MDS. | [`deploy-mf-mds-consolidated`](https://github.com/MetaFluent/deploy-mf-mds-consolidated) |
+| `mf-mds-consolidated` | A complete market-data server in one image - session, SQL, pub/sub, push and refresh distribution, orchestration, entitlements, configuration storage, and the ETA/MAMA content adapters. The image the [Quick Start](Quick-Start) runs, and the place to start evaluating Elastic MDS. | [`deploy-mf-mds-consolidated`](https://github.com/MetaFluent/deploy-mf-mds-consolidated) |
 | `mf-eta-simulator` | A synthetic data source that replays recorded content over the ETA protocol, so a deployment has something to serve without a live feed. | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent/deploy-mf-eta-simulator) |
 
 ---

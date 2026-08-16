@@ -37,7 +37,7 @@ A node whose machine secret is missing, or does not match the cluster, is refuse
 
 ### Provisioning the machine secret
 
-The machine secret is generated **once for the whole cluster**, and the same value is placed on **every** node. Generate it from the `deploy-mf-api-gateway` deployment, giving it the file to write - by default `./data/security/machine/machine.secret` (`./data` is the node's data directory, which the gateway reads inside the container as `$(METAFLUENT_DATA_DIR)/security/machine/machine.secret`):
+The machine secret is generated **once for the whole cluster**, and the same value is placed on **every** node. Generate it from the `deploy-mf-api-gateway` deployment, giving it the file to write - by default `./data/security/machine/machine.secret` (`./data` is the node's data directory, which the gateway reads as `$(METAFLUENT_DATA_DIR)/security/machine/machine.secret`):
 
 ```bash
 cd deploy-mf-api-gateway

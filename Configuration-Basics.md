@@ -1,6 +1,6 @@
 # Configuration: Basics
 
-A deployment is configured the same way regardless of how you run it. [[Deployment: Basics|Deployment-Basics]] covers the three ways to run one - Docker with a mounted configuration volume, a configuration baked into the image, or the downloaded installation package - and each reads the same `deployment-config/`. This page covers that configuration: where you set values, what the entry-point file contains, and how to confirm what a running system is using.
+A deployment is configured the same way regardless of how you run it. [[Deployment: Basics|Deployment-Basics]] covers the three ways to run one - Docker or Kubernetes with a mounted configuration volume, a configuration baked into the image, or the downloaded installation package for a conventional install - and each reads the same `deployment-config/`. This page covers that configuration: where you set values, what the entry-point file contains, and how to confirm what a running system is using.
 
 **Audience:** administrators and operators configuring a deployment. It assumes you have read [[Deployment: Basics|Deployment-Basics]].
 
@@ -14,7 +14,7 @@ Whichever way you run it, a deployment is configured under `deployment-config/`:
 - **`settings/`** - one file per component, holding that component's operator settings. You open the file for the concern you are configuring.
 - **`resources/`** - files that settings refer to (for example, orchestration policies). You add or adapt these as your deployment requires.
 
-Where `deployment-config/` sits depends on how you run the deployment: it is the volume you mount into the container, the configuration you set before "baking" a configured image, or the `deployment-config/` inside the unpacked installation package. In every case the files, and how you edit them, are the same - covered below.
+Where `deployment-config/` sits depends on how you run the deployment: it is the volume you mount into the running service under Docker or Kubernetes, the configuration you set before "baking" a configured image, or the `deployment-config/` inside the unpacked installation package for a conventional install. In every case the files, and how you edit them, are the same - covered below.
 
 For the most part, a deployment ships with a default for everything, so it runs without your setting much. You change only what your environment requires; the rest stays at its default. Required settings usually relate to external integrations.
 

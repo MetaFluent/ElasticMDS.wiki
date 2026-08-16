@@ -35,7 +35,7 @@ A server on three networks has three addresses, each routable only from its own 
 
 There are two modes, and most deployments want the first.
 
-- **Flat (unsegmented).** Configure no networks at all: every server binds all of its interfaces and hands each client the single address it has. This is the **default** - no descriptors, no per-network addresses, nothing to reason about. It is the right choice for development, single-network Docker, and any deployment where clients and servers share one reachable network.
+- **Flat (unsegmented).** Configure no networks at all: every server binds all of its interfaces and hands each client the single address it has. This is the **default** - no descriptors, no per-network addresses, nothing to reason about. It is the right choice for development, a conventional single-host install, single-network Docker, and any deployment where clients and servers share one reachable network.
 - **Segmented (multi-homed).** For when one flat network is not enough - you want to keep control-plane traffic off the client network, serve distinct client populations on separate networks, or advertise a different (externally routable) address per network. You **name** logical networks, and the platform resolves each to its own bind interface and advertised address.
 
 Segmentation is **opt-in**: it engages only when you set the `*_NETWORKS` variables. Set nothing and the cluster runs flat and wide-open. Reach for segmentation only when a concrete requirement - isolation, multiple client networks, external routability - asks for it.
