@@ -29,6 +29,7 @@
 
 **Configuration Cookbook**
 - [[Configure DACS|Cookbook-Configure-DACS]]
+- [[Configure Conflation Rules|Cookbook-Configure-Conflation-Rules]]
 - [[Enable Tokens|Cookbook-Enable-Tokens]]
 - [[Enable SSO|Cookbook-Enable-SSO]]
 
