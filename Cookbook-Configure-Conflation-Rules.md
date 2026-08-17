@@ -1,73 +1,102 @@
 # Configuration Cookbook: Configure Conflation Rules
 
-[[Automatic conflation|Architecture-Advanced#slow-consumer-protection-and-auto-conflation]] protects a struggling consumer without any tuning of its own - it decides on its own when a connection needs help and eases off the moment it doesn't. Conflation rules let you shape that protection per session: what a collapsed update looks like, and how eagerly the platform reaches for it. This page is the rules file itself - the settings behind that mechanism.
+Conflation rules control per-session conflation on the push distribution server: which updates are collapsed, and the thresholds at which automatic conflation engages. Rules are read from a single JSON file. This page documents that file and its fields.
 
-**Audience:** Operator.
+For the mechanism behind automatic conflation, see [[Automatic conflation|Architecture-Advanced#slow-consumer-protection-and-auto-conflation]].
+
 **Prerequisites:** a running deployment with a push distribution server serving client sessions.
 
----
+## File location
 
-## Before you start
+Rules are read at startup from:
 
-Conflation rules live in one file, `deployment-config/resources/conflation-rules/rules.json`. A `rules.json.txt` ships alongside it with copy-ready examples - the ones in this page.
+```
+deployment-config/resources/conflation-rules/rules.json
+```
 
-The file has three parts:
+A `rules.json.txt` in the same directory holds the examples below. It is not loaded at runtime; only `rules.json` is read.
 
-- **`expressions`** - a named library of conflation formulas: what to collapse, and what to always let through.
-- **`policies`** - a named library of presets that tune how eagerly automatic conflation engages for a matching session.
-- **`rules`** - the list that ties it together: which sessions a rule matches, and which expression and policy it applies.
+## File format
 
-A rule matches sessions by fields such as `ApplicationId` or `UserId`. A rule can also carry no match fields at all, in which case it matches every session - the catch-all pattern in the first example below.
+The file is a JSON object with three members:
 
----
+| Member | Type | Purpose |
+|--------|------|---------|
+| `expressions` | name to string | Named conflation expressions. |
+| `policies` | name to object | Named engagement policies. |
+| `rules` | array | Match criteria plus references to one expression and one policy. |
 
-## The three shipped policies
+`expressions` and `policies` are reusable libraries; a rule references entries by name. Unreferenced entries are permitted. Referencing a name that is not defined is a configuration error and fails at load.
 
-Each policy is a preset for how soon automatic conflation engages to protect a consumer:
+### expressions
 
-| Policy | Behavior |
-|--------|----------|
-| `conservative` | Engages earliest - protects a slower or bandwidth-limited consumer sooner. |
-| `default` | A balanced starting point. |
-| `aggressive` | Waits until a consumer is close to its limit before conflating. |
+An expression defines the contents of a conflated update.
 
-A rule picks one of these by name in `ConcernLevelPolicy`. Their tuning parameters - the water-mark fractions behind each preset - are in the combined example below.
+| Name | Expression | Effect |
+|------|-----------|--------|
+| `250ms` | `MFUtil.UPDATED(MFUtil.TIMER(250, 'MILLISECONDS'))` | At most one update per 250 ms. |
+| `250msORtrade` | `MFUtil.UPDATED(MFUtil.TIMER(250, 'MILLISECONDS'), TRDPRC_1)` | At most one update per 250 ms; always emit on a `TRDPRC_1` change. |
 
----
+### policies
 
-## Worked examples
+A policy holds the thresholds at which automatic conflation engages for a matching session. Three are shipped:
 
-### 1. The everyday catch-all - start here
+| Policy | `highWaterFraction` | Engagement |
+|--------|---------------------|------------|
+| `conservative` | 0.35 | earliest |
+| `default` | 0.65 | balanced |
+| `aggressive` | 0.85 | latest |
+
+- `highWaterFraction` - fraction of a consumer's estimated capacity at which conflation engages. Lower engages sooner.
+- `lowWaterFraction` - fraction at which conflation disengages.
+- `orchestrationMarkFraction` - fraction at which the consumer is reported as approaching its limit.
+
+Full values are in the [complete file](#complete-file) below.
+
+### rules
+
+Each rule is an object:
+
+| Field | Required | Meaning |
+|-------|----------|---------|
+| `ApplicationId`, `UserId`, `PositionPrefix`, `Catalog`, `Schema`, `TableName` | no | Match criteria. An omitted field matches any value. A rule with no match fields matches every session. |
+| `Expression` | no | Name of an entry in `expressions`. Omit to match a session without conflating it. |
+| `ConcernLevelPolicy` | no | Name of an entry in `policies`. |
+| `Priority` | no | Integer; lower wins. Omitted defaults to `0` (highest precedence). |
+
+## Examples
+
+### Catch-all
 
 ```json
 { "Expression": "250msORtrade", "ConcernLevelPolicy": "default", "Priority": 100 }
 ```
 
-With no match fields, this rule applies to every session. It collapses updates to at most one every 250 ms, but always passes a trade (`TRDPRC_1`) straight through, under the balanced `default` policy. Its priority number is deliberately high (100) so any more specific rule below takes precedence over it - see [How priority resolves overlaps](#how-priority-resolves-overlaps).
+No match fields, so it applies to every session: at most one update per 250 ms, trades always emitted, `default` policy. `Priority` is set to 100 so more specific rules override it.
 
-### 2. Turn conflation off for one application
+### Disable conflation for an application
 
 ```json
 { "ApplicationId": "algo-execution", "Priority": 10 }
 ```
 
-A rule with no `Expression` means matched, but not conflated - sessions from this application receive raw ticks. The catch-all above also matches these sessions, but this rule wins because its priority number (10) is lower than the catch-all's (100): lower priority numbers win. A rule with no `Priority` at all defaults to `0`, the highest precedence there is, which is why a catch-all needs a deliberately high number - otherwise it would win every match it should lose.
+No `Expression`, so matching sessions are not conflated. `Priority` 10 is lower than the catch-all's 100, so this rule applies to `algo-execution` sessions.
 
-### 3. A gentler cadence for one consumer
+### Different expression and policy for a user
 
 ```json
 { "UserId": "wan-consumer", "Expression": "1000msORtrade", "ConcernLevelPolicy": "conservative", "Priority": 50 }
 ```
 
-This user gets a one-second-or-trade cadence under the `conservative` policy, which engages early to protect a bandwidth-limited link. Priority 50 beats the catch-all (100) but yields to the application rule above (10).
+`wan-consumer` sessions get a one-second cadence under `conservative`. `Priority` 50 is below the catch-all (100) and above the application rule (10).
 
-Put together, these three rules resolve to: ordinary sessions get the catch-all (250 ms, `default`); `algo-execution` sessions get no conflation at all; `wan-consumer` gets one second, `conservative`.
+Resolution for these three rules: ordinary sessions get 250 ms / `default`; `algo-execution` is not conflated; `wan-consumer` gets 1000 ms / `conservative`.
 
----
+## Priority
 
-## A complete rules.json
+When more than one rule matches a session, the rule with the lowest `Priority` applies. An omitted `Priority` is `0`, the highest precedence. Set a high number on broad rules and low numbers on the exceptions that override them.
 
-The three examples above combine into one file, with the `expressions` and `policies` libraries they reference:
+## Complete file
 
 ```json
 {
@@ -90,29 +119,21 @@ The three examples above combine into one file, with the `expressions` and `poli
 }
 ```
 
-Copy this - or the individual rules from `rules.json.txt` - into `deployment-config/resources/conflation-rules/rules.json` and adjust the match fields, expressions, and policies for your deployment.
-
----
-
-## How priority resolves overlaps
-
-More than one rule can match the same session - a catch-all and an application-specific rule both matched `algo-execution` above. When that happens, the rule with the **lowest** `Priority` number wins. A rule with no `Priority` field defaults to `0`, the highest precedence of all, so give a broad catch-all a high number and reserve the low numbers for the exceptions that need to override it.
-
----
+Copy this file, or individual entries from `rules.json.txt`, into `deployment-config/resources/conflation-rules/rules.json`.
 
 ## Verify
 
-Ask the gateway to confirm the rules loaded the way you expect - for example, that the catch-all is present and each rule shows the policy you gave it:
+List the loaded rules:
 
 ```
-curl -s "http://mf-api-gateway:9090/api/conflation-rules/v1/rules"
+curl -s http://mf-api-gateway:9090/api/conflation-rules/v1/rules
 ```
 
-Every active rule appears here, each showing its `policyName`. To look up a named policy's full tuning parameters, or a named expression's formula:
+Each rule reports its `policyName`. Inspect the named libraries and individual entries:
 
 ```
-curl -s "http://mf-api-gateway:9090/api/conflation-rules/v1/policies"
-curl -s "http://mf-api-gateway:9090/api/conflation-rules/v1/policies/conservative"
-curl -s "http://mf-api-gateway:9090/api/conflation-rules/v1/expressions"
-curl -s "http://mf-api-gateway:9090/api/conflation-rules/v1/expressions/250msORtrade"
+curl -s http://mf-api-gateway:9090/api/conflation-rules/v1/policies
+curl -s http://mf-api-gateway:9090/api/conflation-rules/v1/policies/conservative
+curl -s http://mf-api-gateway:9090/api/conflation-rules/v1/expressions
+curl -s http://mf-api-gateway:9090/api/conflation-rules/v1/expressions/250msORtrade
 ```
