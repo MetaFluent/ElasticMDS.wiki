@@ -30,7 +30,7 @@ The file is a JSON object with three members:
 
 ### expressions
 
-An expression defines the contents of a conflated update.
+An expression defines the contents of a conflated update. Any valid SQL function expression can be used.
 
 | Name | Expression | Effect |
 |------|-----------|--------|
@@ -39,7 +39,7 @@ An expression defines the contents of a conflated update.
 
 ### policies
 
-A policy holds the thresholds at which automatic conflation engages for a matching session. Three are shipped:
+A policy holds the thresholds at which automatic conflation engages and disengages for a matching session. Three are shipped:
 
 | Policy | `highWaterFraction` | Engagement |
 |--------|---------------------|------------|
@@ -88,7 +88,7 @@ No `Expression`, so matching sessions are not conflated. `Priority` 10 is lower 
 { "UserId": "wan-consumer", "Expression": "1000msORtrade", "ConcernLevelPolicy": "conservative", "Priority": 50 }
 ```
 
-`wan-consumer` sessions get a one-second cadence under `conservative`. `Priority` 50 is below the catch-all (100) and above the application rule (10).
+All sessions for the user `wan-consumer` get a one-second cadence under `conservative`. `Priority` 50 is below the catch-all (100) and above the application rule (10).
 
 Resolution for these three rules: ordinary sessions get 250 ms / `default`; `algo-execution` is not conflated; `wan-consumer` gets 1000 ms / `conservative`.
 
