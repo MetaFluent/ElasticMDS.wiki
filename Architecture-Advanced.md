@@ -155,7 +155,7 @@ Give a business unit its own client network and its own projector tier, and home
 
 The security payoff is **containment by construction**. A bad actor who compromises an application or a host on the business unit's network is confined to it: the data tier, the control plane, and every other business unit sit on networks that segment has no route to - there is nothing to pivot to. You get full function on the business unit's network without ever exposing the sensitive tiers, or the other business units, to it.
 
-### A cost boundary, too
+### A cost boundary too
 
 The projector tier is also the **compute node** for that business unit, which makes it the natural place to account for cost. Because the coordinator applies a distinct policy per tier, a business unit's projector tier can be made [scalable](#auto-scaling) and grow or shrink under a policy of its own - how many projectors, and how aggressively they scale. The business unit sets its own capacity envelope and owns the spend, independent of the data tier and of every other business unit's tier.
 
