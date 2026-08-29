@@ -1,6 +1,6 @@
 # Configuration Cookbook: Slow Consumer Protection
 
-Elastic MDS protects a slow consumer two ways: it automatically scales that consumer's delivery across more shards, and, if that alone is not enough, it conflates the consumer's stream. Delivery scaling is on by default and tunable; conflation only applies to the consumers you assign it to, through conflation rules. This page covers configuring both.
+Elastic MDS protects a slow consumer in two ways: it automatically adapts connection resources to a consumer's needs and, if so configured, will conflate updates to protect the consumer from I/O overflows. Delivery scaling is on by default; conflation applies only to the consumers you assign a rule to. This page covers configuring both.
 
 For the concepts behind these two mechanisms, see [[Slow-consumer protection: delivery scaling and conflation|Architecture-Advanced#slow-consumer-protection-delivery-scaling-and-conflation]].
 
@@ -11,26 +11,26 @@ For the concepts behind these two mechanisms, see [[Slow-consumer protection: de
 
 ## Delivery scaling
 
-Delivery scaling runs with sensible defaults out of the box - there is nothing you need to set to get the baseline protection. Tune it when you want to change how aggressively a deployment adds shards for a struggling consumer, or how long it waits before folding them back.
+Delivery scaling has default settings, so nothing needs to be set for it to work. Change these settings to adjust how aggressively a deployment adds resources for a slow consumer, or how long it waits before taking them back.
 
-The tunables live on the orchestration service's adaptive result policy, read at startup from:
+These settings are in the orchestration service's adaptive result policy, read at startup from:
 
 ```
 deployment-config/resources/orchestration/policies/result/adaptive-result-policy.json
 ```
 
-| Field | Default | What it controls |
+| Setting | Default | What it controls |
 |-------|---------|-------------------|
 | `MaxShardsPerTarget` | 5 | The overall ceiling on how many delivery shards any one consumer's result can be split across. |
-| `ConcernSplitMaxShardsPerTarget` | 2 | Within that ceiling, the most extra shards that may be added specifically to relieve a single struggling consumer. |
+| `ConcernSplitMaxShardsPerTarget` | 2 | Within that ceiling, the most extra shards that may be added specifically to relieve a single slow consumer. |
 | `SplitLoadThresholdSlowPercent` | 45 | How heavily loaded a consumer must be - as a percent of the rate it can sustain - before it is given extra shards, for a consumer that has already been running slow. Lower means it scales in earlier. |
 | `SplitLoadThresholdFastPercent` | 70 | The same threshold for a consumer that has been keeping up well until now. Higher than the slow threshold, so a fast consumer is given the benefit of the doubt longer before extra shards are added. |
-| `DuressDrainSpeedupFactor` | 2 | How much faster content moves onto a new shard while it is actively relieving a struggling consumer, compared with normal rebalancing (2 means twice the normal speed). |
-| `DuressCooldownSeconds` | 30 | How long a consumer must stay comfortably within its limit before the extra shard added for it is folded back. |
-| `ShardRebalanceTimeSeconds` | 10 | Normal rebalance pacing, outside of relieving a struggling consumer. |
-| `ScaleDownDrainTickMillis` | 250 | Normal scale-down pacing, outside of relieving a struggling consumer. |
+| `DuressDrainSpeedupFactor` | 2 | How much faster content moves onto a new shard while it is actively relieving a slow consumer, compared with normal rebalancing (2 means twice the normal speed). |
+| `DuressCooldownSeconds` | 30 | How long a consumer must stay within its limit before the extra resource added for it is taken back. |
+| `ShardRebalanceTimeSeconds` | 10 | Normal rebalance pacing, outside of relieving a slow consumer. |
+| `ScaleDownDrainTickMillis` | 250 | Normal scale-down pacing, outside of relieving a slow consumer. |
 
-An example policy setting every field explicitly:
+An example policy with every setting specified:
 
 ```json
 {
@@ -50,6 +50,8 @@ An example policy setting every field explicitly:
 ```
 
 ## Conflation rules
+
+Conflation of updates is a last resort to avoid connection overflow and results in degradation of tick-by-tick updates to conflated updates.
 
 Conflation rules control per-session conflation on the push distribution server: which updates are collapsed, and the thresholds at which automatic conflation engages, for the consumers a rule is assigned to. A consumer with no matching rule is not conflated - it still gets delivery scaling, above.
 
