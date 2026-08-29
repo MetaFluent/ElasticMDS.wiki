@@ -115,15 +115,27 @@ Choosing a topology is covered in [[Deployment: Basics|Deployment-Basics]]; how 
 
 ---
 
-## Slow-consumer protection and auto-conflation
+## Slow-consumer protection: delivery scaling and conflation
 
 A single distribution server fans the same updates out to many independent consumer connections. If one consumer - its application, its network, or a downstream system - cannot keep pace with the update rate it subscribed to, unread data backs up on the server for that connection. Left unmanaged, that backlog consumes shared resources and can degrade delivery for **other** consumers on the same server, including ones handling the very same data comfortably. Ultimately, a slow consumer risks being disconnected.
 
-Elastic MDS prevents that automatically, with no per-consumer tuning. It continuously **profiles each consumer connection** - how fast the client is actually consuming, how much backlog is building, and how close the connection is running to a capacity ceiling **learned from its own recent behavior** rather than a fixed guess. A new or recently active connection is treated cautiously - assumed potentially slow until it proves sustained fast performance - because it is safer to be briefly careful with a fast consumer than to miss a struggling one.
+Elastic MDS protects against this automatically, through two complementary mechanisms: it **scales delivery** to a consumer that is starting to fall behind, and, if that alone is not enough, it **conflates** that consumer's stream. Both engage and disengage on their own, per connection, with no application code change and no per-consumer setup required to get the baseline protection.
 
-When a connection cannot sustain the offered rate, the platform engages in automatic mitigation efforts. In addition to any routine ongoing rebalancing activity, the orchestration service will prioritize efforts to mitigate the stress on slow consumer applications. These mitigation activities include connection `splitting` and, where feasible, load balancing. This activity is transparent to the consuming application and does not result in any data loss. If an application is still unable to keep up with the offered rate, update _conflation_ will engage automatically. Conflation reduces update flow by coalescing updates according to a configured formula or expression. Conflation will also disengage automatically when the offered update rate drops to a level the application can safely consume. Conflation is engaged/disengaged on a connection-by-connection basis.
+### Automatic delivery scaling
 
-The result: one deployment serves demanding low-latency consumers and slower ones side by side, protects the fast consumers from a neighbor's problem, and stays stable through load bursts such as a market open. Whether conflation is engaged on a running system is visible in [resource monitoring](Operations-Monitoring#resource-monitoring).
+Orchestration continuously watches how well each consumer's live stream is keeping up with the rate of change in its result, profiling load against a capacity ceiling **learned from the connection's own recent behavior** rather than a fixed guess. A new or recently active connection is treated cautiously - assumed potentially slow until it proves sustained fast performance - because it is safer to be briefly careful with a fast consumer than to miss a struggling one. As a consumer approaches its capacity ceiling, orchestration spreads its result across additional delivery shards, so the update load is shared across more streams and no single stream carries more than it can absorb. This is transparent to the consuming application and causes no data loss. When the update rate eases and the consumer is comfortably keeping up again, its delivery consolidates back down onto fewer shards.
+
+Delivery scaling is **on by default** - a deployment gets it simply by running, with no per-consumer configuration. A consumer that has been running slow is given the extra capacity earlier than one that has been running fast, so the protection engages ahead of a backlog rather than after one has already formed.
+
+### Conflation
+
+If a consumer still cannot sustain the offered rate even once delivery has scaled - or an operator would simply rather bound the volume delivered to a consumer than add delivery capacity for it - Elastic MDS **conflates** that consumer's stream. Multiple pending updates for the same row collapse into the latest value, so the consumer always receives current data and never builds a backlog, at the cost of not seeing every intermediate change along the way. Conflation is applied through **conflation rules** that an operator assigns to the users, applications, or queries that should be protected this way; a consumer with no rule assigned is not conflated. Once assigned, conflation engages and disengages automatically as that consumer's load crosses the rule's configured thresholds. Configuring rules is covered in [[Configuration Cookbook: Slow Consumer Protection|Cookbook-Configure-Slow-Consumer-Protection]].
+
+### How they work together
+
+Delivery scaling adds capacity to carry more updates; conflation reduces the number of updates that have to be carried. Every consumer gets delivery scaling by default. A consumer that needs more than that - because no amount of delivery capacity will let it keep up, or because an operator prefers to bound its volume outright - also gets conflation once a rule is assigned to it. The two stack independently: a consumer can be protected by delivery scaling alone (the default), by conflation alone, or by both together.
+
+The result: one deployment serves demanding low-latency consumers and slower ones side by side, protects the fast consumers from a neighbor's problem, and stays stable through load bursts such as a market open. How many shards are currently serving a consumer's result, and whether conflation is engaged, are both visible in [resource monitoring](Operations-Monitoring#resource-monitoring).
 
 ---
 

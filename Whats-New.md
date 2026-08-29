@@ -38,7 +38,7 @@ responds in order of least disruption first:
   untouched. Conflation is **disengaged automatically** when the connection recovers.
 
 The mechanism, including how each connection's capacity ceiling is learned rather than fixed, is
-described in [Architecture: Advanced](Architecture-Advanced#slow-consumer-protection-and-auto-conflation).
+described in [Architecture: Advanced](Architecture-Advanced#slow-consumer-protection-delivery-scaling-and-conflation).
 
 ---
 

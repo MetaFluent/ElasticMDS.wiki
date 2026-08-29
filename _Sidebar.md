@@ -29,7 +29,7 @@
 
 **Configuration Cookbook**
 - [[Configure DACS|Cookbook-Configure-DACS]]
-- [[Configure Conflation Rules|Cookbook-Configure-Conflation-Rules]]
+- [[Slow Consumer Protection|Cookbook-Configure-Slow-Consumer-Protection]]
 - [[Enable Tokens|Cookbook-Enable-Tokens]]
 - [[Enable SSO|Cookbook-Enable-SSO]]
 
