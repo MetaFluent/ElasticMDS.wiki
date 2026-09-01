@@ -124,13 +124,13 @@ curl -s "http://mf-api-gateway:9090/api/push-distribution-server/v1/*/shards/"
 [
   { "shardID": "b8a8282a-7f27-4ff5-a456-de572a586bb0",
     "offeredUpdates": 2300314,
-    "autoConflationEnabled": true,
+    "conflationRuleApplied": true,
     "autoConflationEngaged": false,
     "clientProfile": { "smoothedMeanRate": 2004.77, "projectedMaxRateUpdatesPerSec": 125000 } }
 ]
 ```
 
-`clientProfile.smoothedMeanRate` is the current delivery rate (updates per second) and `offeredUpdates` the running total; `autoConflationEngaged` tells you the system has engaged conflation to keep a slow consumer from holding the others back. (Each shard carries more - streams, dictionaries, orchestration stats; byte-level I/O lives on the channels.) The full stat surface is in the [[REST API|REST-API]] reference.
+`clientProfile.smoothedMeanRate` is the current delivery rate (updates per second) and `offeredUpdates` the running total; `conflationRuleApplied` tells you the session matched a conflation rule, and `autoConflationEngaged` tells you the system has actually engaged conflation to keep a slow consumer from holding the others back. (Each shard carries more - streams, dictionaries, orchestration stats; byte-level I/O lives on the channels.) The full stat surface is in the [[REST API|REST-API]] reference.
 
 ---
 
