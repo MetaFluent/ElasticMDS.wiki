@@ -109,10 +109,10 @@ You are looking for `state: FULLY_OPERATIONAL` on every component, including the
 
 ## Step 6 - Watch the data
 
-The sample applications ship in the **MetaFluent JMS SDK**. Clone it (the default clone gives the latest release) and run the prebuilt subscriber (no build needed), asking for a single instrument - here, Vodafone on the simulated `RDF` service:
+The sample applications ship in the **MetaFluent JMS SDK**. Clone the current milestone (the `stable` branch) and run the prebuilt subscriber (no build needed), asking for a single instrument - here, Vodafone on the simulated `RDF` service:
 
 ```
-git clone --depth 1 git@github.com:MetaFluent/jms-sdk.git
+git clone --depth 1 -b stable git@github.com:MetaFluent/jms-sdk.git
 cd jms-sdk
 java -cp "bin/SimpleSubscriberApplication.jar:lib/*" \
      com.metafluent.examples.simplesub.SimpleSubscriber \

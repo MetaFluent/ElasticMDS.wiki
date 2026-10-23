@@ -90,7 +90,9 @@ services:
     network_mode: host
     profiles: ["scalable"]
     labels: { mf.scalable: "true" }
-    environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
+    environment:
+      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
+      METAFLUENT_MAMA_DISABLED: "true"   # ETA feeds only; for MAMA see Deployment: Basics, MAMA feeds
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-projector-compute:

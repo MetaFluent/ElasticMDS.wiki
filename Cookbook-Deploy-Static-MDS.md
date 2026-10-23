@@ -40,8 +40,9 @@ See the [[Image Catalog|Image-Catalog]] for what each image contains. To try the
 The primary path: extracted images, run natively. Full mechanics are in [[Deployment: Without Docker|Deployment-Without-Docker]].
 
 1. From each release above, download the installation-package zip and unpack it.
-2. Edit each `deployment-config/` for your environment (see [[Configuration: Basics|Configuration-Basics]]). The packages ship working defaults; you change only what your environment needs.
-3. Set `JAVA_HOME` and start each with `./run`. The launcher runs in the foreground, which is what a service manager expects.
+2. Edit each `app/config/deployment-config/` for your environment (see [[Configuration: Basics|Configuration-Basics]]). The packages ship working defaults; you change only what your environment needs.
+3. For MAMA feeds, put your OpenMAMA libraries and bridge specification in place in the `mf-projector-mds` package - see [[MAMA feeds|Deployment-Without-Docker#mama-feeds]]. For ETA feeds only, set `METAFLUENT_MAMA_DISABLED=true` for the projector.
+4. Set `JAVA_HOME` and start each with `./run`. It starts the application in the background; use `./run --foreground` under a service manager.
 
 Each service looks for the gateway at `mf-api-gateway:9090` by default. Point it at your gateway host whatever way suits your environment: set `METAFLUENT_API_GATEWAY_HOST` (and `METAFLUENT_API_GATEWAY_PORT`) in the launch environment, set the same values in `deployment-config/`, or map the name in your own name resolution. The launcher prints the value in effect at startup.
 
@@ -110,6 +111,7 @@ services:
     network_mode: host
     environment:
       METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
+      METAFLUENT_MAMA_DISABLED: "true"   # ETA feeds only; for MAMA see Deployment: Basics, MAMA feeds
       METAFLUENT_ETA_FEED_INCLUSIONS: "BPIPE"       # carries only BPIPE
     volumes:
       - ./logs:/app/logs
@@ -121,6 +123,7 @@ services:
     network_mode: host
     environment:
       METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
+      METAFLUENT_MAMA_DISABLED: "true"   # ETA feeds only; for MAMA see Deployment: Basics, MAMA feeds
       METAFLUENT_ETA_FEED_EXCLUSIONS: "BPIPE"       # carries every feed except BPIPE
     volumes:
       - ./logs:/app/logs
@@ -198,6 +201,7 @@ spec:
         - name: mf-projector-mds
           image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
           env:
+            - { name: METAFLUENT_MAMA_DISABLED, value: "true" }   # ETA feeds only; for MAMA see Deployment: Basics, MAMA feeds
             - { name: METAFLUENT_ETA_FEED_INCLUSIONS, value: "BPIPE" }
 ---
 apiVersion: apps/v1
@@ -213,6 +217,7 @@ spec:
         - name: mf-projector-mds
           image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
           env:
+            - { name: METAFLUENT_MAMA_DISABLED, value: "true" }   # ETA feeds only; for MAMA see Deployment: Basics, MAMA feeds
             - { name: METAFLUENT_ETA_FEED_EXCLUSIONS, value: "BPIPE" }
 ```
 

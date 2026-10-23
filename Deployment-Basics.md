@@ -83,6 +83,19 @@ Your configuration lives in the deployment project and is applied each time you 
 
 ---
 
+## MAMA feeds
+
+`mf-projector-mds`, `mf-projector-mama`, and `mf-mds-consolidated` include the MAMA adapter, which reads OpenMAMA-bridged feeds (for example RDF/RMDS). The OpenMAMA libraries are licensed separately and supplied by you. The adapter needs two things:
+
+- **Your OpenMAMA installation**, as a directory with `lib/` (`libmama.so` and your bridge) and `config/` (`mama.properties`). The application looks for it at `/app/mama`:
+  - **Docker or Kubernetes:** mount it at `/app/mama`, for example `-v /opt/openmama:/app/mama:ro`. With a deployment project, set `METAFLUENT_MAMA_INSTALL=/opt/openmama` and `scripts/start` mounts it for you; `scripts/bake` builds it into your own image instead.
+  - **Installation package:** place it under `app/mama/` - see [[MAMA feeds|Deployment-Without-Docker#mama-feeds]].
+- **A bridge specification** describing your bridges and feeds: in `deployment-config/resources/mama-adapter/`, copy `mama-spec-sample.json.txt` to `mama-spec.json` and edit it.
+
+To run with ETA feeds only, turn the MAMA adapter off with `METAFLUENT_MAMA_DISABLED=true`. The cookbook examples do this, since they run against the ETA simulator.
+
+---
+
 ## Building a self-contained image
 
 Running the stock image with your deployment configuration mounted as a volume is one way to operate. The deployment project also provides tools to build your own, fully configured and self-contained image. We call this **baking** a configuration.

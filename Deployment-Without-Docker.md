@@ -18,21 +18,38 @@ Each deployment publishes its installation package as a release asset on its `de
 
 ```
 <install-dir>/
-  run                  the host launcher
-  app/                 the extracted image internals; you do not edit these
-  deployment-config/   your configuration: deployment.properties, settings/, resources/
-  logs/                log output and the configuration reports
+  run                              the host launcher
+  app/                             the extracted image
+    config/deployment-config/      your configuration: deployment.properties, settings/, resources/
+    logs/                          log output and the configuration reports
 ```
 
-The internals live under `app/`. What you edit and read - `deployment-config/` and `logs/` - is at the top level.
+The layout under `app/` is the same as inside the container image, so configuration and logs are where a container operator would expect them: `app/config/deployment-config/` and `app/logs/`. These are the two places you edit and read; the rest of `app/` is the product itself.
 
 ---
 
 ## Configure it
 
-Configuration is identical to any other deployment: you edit `deployment-config/` before starting. `deployment.properties` and the per-component `settings/` files are exactly as described in [[Configuration: Basics|Configuration-Basics]] - the package ships the deployment's default configuration, and you change only what your environment requires.
+Configuration is identical to any other deployment: you edit `app/config/deployment-config/` before starting. `deployment.properties` and the per-component `settings/` files are exactly as described in [[Configuration: Basics|Configuration-Basics]] - the package ships the deployment's default configuration, and you change only what your environment requires.
 
 The gateway host and port default to `mf-api-gateway:9090`. As with every deployment, add a DNS or `/etc/hosts` entry mapping `mf-api-gateway` to the host running the gateway (see [[Deployment: Basics|Deployment-Basics]]); the launcher prints a notice at startup if you have not set `METAFLUENT_API_GATEWAY_HOST`/`METAFLUENT_API_GATEWAY_PORT`, so the default in effect is visible.
+
+---
+
+## MAMA feeds
+
+The `mf-projector-mds`, `mf-projector-mama`, and `mf-mds-consolidated` packages include the MAMA adapter, which reads OpenMAMA-bridged feeds (for example RDF/RMDS). The OpenMAMA libraries are licensed separately and supplied by you, so before the first start, put your OpenMAMA installation in place and describe your feeds:
+
+1. **Libraries and `mama.properties`.** The package looks for them under `app/mama/`: the shared libraries (`libmama.so` and your bridge) in `app/mama/lib/`, and the directory holding `mama.properties` at `app/mama/config/`. Copy them in, or link to an existing installation:
+
+   ```
+   ln -s /opt/openmama/lib    app/mama/lib
+   ln -s /opt/openmama/config app/mama/config
+   ```
+
+2. **Bridge specification.** In `app/config/deployment-config/resources/mama-adapter/`, copy `mama-spec-sample.json.txt` to `mama-spec.json` and edit it to describe your bridges and feeds.
+
+To run a projector with ETA feeds only, turn the MAMA adapter off by setting `METAFLUENT_MAMA_DISABLED=true` in the launch environment.
 
 ---
 
@@ -45,7 +62,12 @@ export JAVA_HOME=/usr/lib/jvm/java-17
 ./run
 ```
 
-`run` runs as the invoking account - a service user of your choosing - and launches the application in the **foreground**, which is what a service manager expects. If `JAVA_HOME` is not set, it stops with a clear error rather than guessing. `logs/` must be writable by the account you run as.
+`run` runs as the invoking account - a service user of your choosing. By default it starts the application in the **background** and returns; the process id and console output are written to `app/logs/`. Other modes:
+
+- `./run --foreground` - stays in the foreground, which is what a service manager expects.
+- `./run --enable-osgi-console` - foreground, with the interactive OSGi console.
+
+If `JAVA_HOME` is not set, `run` stops with a clear error rather than guessing. `app/logs/` must be writable by the account you run as.
 
 ---
 
@@ -54,7 +76,7 @@ export JAVA_HOME=/usr/lib/jvm/java-17
 Once you have configured and tested a setup for your environment, you can package the way you normally would:
 
 - **RPM** (or `.deb`) - package the unpacked tree, your configuration, and a service definition as an installable OS package. Lay it under a fixed prefix, for example `/opt/elastic-mds/<image>`.
-- **`systemd` unit** - because `run` runs in the foreground, a simple service works well: `Type=simple`, `Environment=JAVA_HOME=...`, `ExecStart=/opt/elastic-mds/<image>/run`, running as your service account. `systemctl` then manages start, stop, restart, and boot.
+- **`systemd` unit** - with `run --foreground`, a simple service works well: `Type=simple`, `Environment=JAVA_HOME=...`, `ExecStart=/opt/elastic-mds/<image>/run --foreground`, running as your service account. `systemctl` then manages start, stop, restart, and boot.
 
 Either gives you a Docker-free, conventionally managed install, controlled with the same tools as everything else you run.
 

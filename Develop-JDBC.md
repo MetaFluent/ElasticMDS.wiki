@@ -10,11 +10,13 @@ One difference from an ordinary database is worth stating up front: a MetaFluent
 
 ## The SDK
 
-The driver and the example applications ship in the **MetaFluent JDBC SDK** (`jdbc-sdk`). The default clone gives the latest release:
+The driver and the example applications ship in the **MetaFluent JDBC SDK** (`jdbc-sdk`). The current milestone is on the `stable` branch:
 
 ```
-git clone --depth 1 git@github.com:MetaFluent/jdbc-sdk.git
+git clone --depth 1 -b stable git@github.com:MetaFluent/jdbc-sdk.git
 ```
+
+To use a specific milestone, clone its tag instead - for example `-b MILESTONE-v6.2.0`. Milestone tags follow the `MILESTONE-v<major>.<minor>.<patch>` convention; releases are tagged `RELEASE-v<major>.<minor>.<patch>`.
 
 The SDK contains:
 
@@ -22,7 +24,16 @@ The SDK contains:
 - `examples/src/...` - the source for the example applications, including `JDBCTestApp`.
 - `bin/JDBCTestApp.jar` - the example prebuilt, so you can run it without building.
 
-The driver registers itself, so `DriverManager` finds it automatically. (If your environment needs an explicit driver, name it: `-Djdbc.drivers=com.metafluent.jdbc.rtc.DriverImpl`.)
+The driver registers itself, so `DriverManager` finds it automatically. Connection URLs take the form `jdbc:metafluent://<host>:<port>`, where the host and port are those of the session server (default port `8900`). If your environment needs the driver named explicitly, add `-Djdbc.drivers=com.metafluent.jdbc.rtc.DriverImpl`.
+
+To run the prebuilt example against a deployment, give it the session server host and a query:
+
+```
+java -jar bin/JDBCTestApp.jar -host localhost -head 20 \
+     "SELECT RIC,DSPLY_NAME,BID,BIDSIZE,ASK,ASKSIZE,TRDPRC_1 FROM Quotes.RDF WHERE RIC IN ('SAB.L','BG.L','REX.L','WG.L')"
+```
+
+This assumes the session server runs on the same machine. When it runs on a different machine, replace `localhost` with that machine's hostname. `-port` sets a session port other than `8900`, and `-head` limits the rows shown. The table refreshes once a second as the content changes; press `Ctrl+C` to stop. Put the query in double quotes, so the single quotes around values reach the server unchanged.
 
 ---
 
@@ -42,7 +53,7 @@ public class FirstQuery {
         props.setProperty("com.metafluent.jdbc.user", "guest");
 
         // The MetaFluent JDBC provider connects through the session server (port 8900).
-        String url = "jdbc-mfrtc-session-json://mf-session:8900";
+        String url = "jdbc:metafluent://localhost:8900";
 
         try (Connection conn = DriverManager.getConnection(url, props);
              Statement stmt = conn.createStatement(ResultSet.TYPE_SCROLL_SENSITIVE,
@@ -67,7 +78,7 @@ public class FirstQuery {
 }
 ```
 
-`mf-session` is the conventional name of the session server, mapped to your deployment the same way the [[Quick Start|Quick-Start]] maps `mf-api-gateway` (on the single-host Quick Start, `localhost:8900` works).
+The example connects to a session server on the same machine. When the session server runs on a different machine, replace `localhost` in the URL with that machine's hostname.
 
 ---
 

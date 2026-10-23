@@ -10,13 +10,13 @@ Applications written for MetaFluent v5 run unchanged - see [Compatibility with v
 
 ## The SDK
 
-The provider and the example applications ship in the **MetaFluent JMS SDK** (`jms-sdk`). The default clone gives the latest release:
+The provider and the example applications ship in the **MetaFluent JMS SDK** (`jms-sdk`). The current milestone is on the `stable` branch:
 
 ```
-git clone --depth 1 git@github.com:MetaFluent/jms-sdk.git
+git clone --depth 1 -b stable git@github.com:MetaFluent/jms-sdk.git
 ```
 
-To use a specific release, clone its tag instead - for example `-b RELEASE-v6.0.0`. Release tags follow the `RELEASE-v<major>.<minor>.<patch>` convention.
+To use a specific milestone, clone its tag instead - for example `-b MILESTONE-v6.2.0`. Milestone tags follow the `MILESTONE-v<major>.<minor>.<patch>` convention; releases are tagged `RELEASE-v<major>.<minor>.<patch>`.
 
 The SDK contains:
 

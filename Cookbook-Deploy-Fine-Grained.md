@@ -115,7 +115,9 @@ services:
     image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
     container_name: mf-projector-mds
     network_mode: host
-    environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
+    environment:
+      METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}"
+      METAFLUENT_MAMA_DISABLED: "true"   # ETA feeds only; for MAMA see Deployment: Basics, MAMA feeds
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 ```
 
@@ -183,6 +185,8 @@ spec:
       containers:
         - name: mf-projector-mds
           image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
+          env:
+            - { name: METAFLUENT_MAMA_DISABLED, value: "true" }   # ETA feeds only; for MAMA see Deployment: Basics, MAMA feeds
 ```
 
 To make a service redundant, raise its `replicas` (or add a second `Deployment`); the active/standby election picks which instance serves. To add projector capacity or a feed partition, add another projector `Deployment`.
