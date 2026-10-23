@@ -63,17 +63,34 @@ Either way, the point is that the convention name - not `localhost`, not a raw I
 
 A deployment project runs three ways - **conventionally** as a native host process, under **Docker**, or under **Kubernetes** - the same base image and the same `deployment-config/` in each case, only the launch mechanism differs. The [[Static MDS|Cookbook-Deploy-Static-MDS]] and [[Demo|Cookbook-Deploy-Demo]] cookbook pages walk through all three for a concrete deployment; the conventional route is the installation-package launcher covered in [[Deployment: Without Docker|Deployment-Without-Docker]]. What follows is the `deploy-mf-<service>` / `scripts/start` workflow, one way to bring a service up under Docker.
 
+### Your MetaFluent GitHub organization
+
+MetaFluent provides each customer a private GitHub organization named `MetaFluent-Dist-NN`; the number `NN` is given to you when your access is set up. Everyone on your team signs in with their own GitHub account and is invited by email. The organization holds everything you deploy with:
+
+- the deployment projects (`deploy-mf-*`), with their installation packages published as releases,
+- the SDKs (`jms-sdk`, `jdbc-sdk`),
+- the container images, in your own registry at `ghcr.io/metafluent-dist-nn`.
+
+Each deployment project has two lines: `master` carries the latest release and `stable` carries the latest milestone. A default clone gives you the release line; to work from the latest milestone, check out `stable`. Releases are tagged `RELEASE-v*` and `MILESTONE-v*`.
+
 The operator workflow is clone, configure, start. For each deployment project your topology calls for:
 
 ```
-git clone git@github.com:MetaFluent/deploy-<service>.git
+git clone git@github.com:MetaFluent-Dist-NN/deploy-<service>.git   # replace NN with your organization number
 cd deploy-<service>
 
 # Adapt deployment-config/ for your environment (deployment.properties, resources/)
 scripts/start
 ```
 
-`scripts/start` pulls the stock base image from `ghcr.io` (the first time) and runs it with your deployment configuration applied; the image itself stays stock. Stop it with:
+`scripts/start` pulls the stock base image (the first time; log in with `docker login ghcr.io` using a personal access token with the `read:packages` scope) and runs it with your deployment configuration applied; the image itself stays stock. Your base images are in your organization's registry, `ghcr.io/metafluent-dist-nn`, so point `scripts/start` there once, in an optional `scripts/start-extras` file (see [[Setting up your own container registry|Deployment-Basics#setting-up-your-own-container-registry]] for how this works):
+
+```
+# scripts/start-extras
+DOCKER_IMAGE="ghcr.io/metafluent-dist-nn/mf-<service>:$version"
+```
+
+Stop it with:
 
 ```
 scripts/stop
@@ -108,6 +125,12 @@ scripts/bake --tag <your-tag>
 
 `<your-tag>` is a tag of your own choosing that identifies this build. `scripts/start` will then run the baked image rather than the stock base.
 
+`scripts/bake` pulls the base image from the registry named by `--base-registry`. Use your organization's registry, or a registry of your own if you mirror the base images:
+
+```
+scripts/bake --tag <your-tag> --base-registry ghcr.io/metafluent-dist-nn
+```
+
 You would bake when you want an immutable, portable artifact - for example to promote one reviewed build unchanged through test and into production, or to run in an environment that should not fetch and configure at start time.
 
 > **A baked image is yours.** It goes to a registry *you* control (see below).
@@ -130,11 +153,14 @@ Any standard OCI container registry works. Common choices:
 - **A cloud provider registry** - AWS Elastic Container Registry (ECR), Azure Container Registry (ACR), or Google Artifact Registry - if you already run in that cloud.
 - **A self-hosted registry** - such as Harbor or the CNCF `distribution` registry - for a fully on-premises, air-gapped setup.
 
-The pattern is the same in every case: authenticate Docker to your registry, then `docker tag` and `docker push` the image - one you built, or a mirror of a stock base - into it, under the same image names. `scripts/start` pulls from MetaFluent's registry (`ghcr.io/metafluent`) by default; point it at your own with `--registry`:
+The pattern is the same in every case: authenticate Docker to your registry, then `docker tag` and `docker push` the image - one you built, or a mirror of a stock base - into it, under the same image names. `scripts/start` takes its image from `DOCKER_IMAGE`, which you set in an optional `scripts/start-extras` file - to your organization's registry (`ghcr.io/metafluent-dist-nn`) or to a registry of your own. `scripts/start` reads that file just before it runs the image, and the `version` variable holds the selected release or milestone tag:
 
 ```
-scripts/start --registry registry.example.internal/metafluent
+# scripts/start-extras
+DOCKER_IMAGE="registry.example.internal/metafluent/mf-<service>:$version"
 ```
+
+Likewise, `scripts/bake --base-registry registry.example.internal/metafluent` bakes from the base images in your registry, and `--registry` names where the baked image goes.
 
 We will expand this section with worked, per-vendor steps.
 

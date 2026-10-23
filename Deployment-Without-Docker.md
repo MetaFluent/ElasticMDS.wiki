@@ -14,7 +14,7 @@ A container image is a filesystem plus a startup script and the environment it e
 
 ## What you download
 
-Each deployment publishes its installation package as a release asset on its `deploy-mf-*` repository (for example, `deploy-mf-session`). Download the release zip and unpack it:
+Each deployment publishes its installation package as a release asset on its `deploy-mf-*` repository (for example, `deploy-mf-session`) in your `MetaFluent-Dist-NN` GitHub organization. Download the release zip and unpack it:
 
 ```
 <install-dir>/

@@ -18,7 +18,7 @@ You need four things. The first two are generic; follow the linked instructions 
 |---|-------------|---------------|
 | 1 | **A Linux host** with a shell. | Any modern Linux distribution. (macOS or Windows with Docker Desktop also work; the commands are the same, but this guide assumes Linux.) |
 | 2 | **Docker Engine + the Docker Compose plugin.** | Follow Docker's official install guide: <https://docs.docker.com/engine/install/>. Then verify: `docker --version` and `docker compose version` should both print a version. |
-| 3 | **A GitHub account with access to MetaFluent images.** | The images are private. Sign up at <https://github.com/join> using your corporate email, then email **support@metafluent.com** to request access. Once you are granted access to the MetaFluent projects, access to the corresponding images follows automatically. |
+| 3 | **A GitHub account with access to your MetaFluent organization.** | MetaFluent provides your team a private GitHub organization, `MetaFluent-Dist-NN`, holding the deployment projects, SDKs, installation packages, and container images (`NN` is the number you are given when your access is set up). Sign in with your own GitHub account (sign up at <https://github.com/join> if you do not have one) and accept the invitation emailed to you. Access to the images follows automatically. See [[Deployment: Basics|Deployment-Basics#your-metafluent-github-organization]]. |
 | 4 | **A GitHub Personal Access Token (PAT)** with the `read:packages` scope. | Create a classic PAT: <https://github.com/settings/tokens>. Tick **`read:packages`**. Copy the token somewhere safe - you cannot view it again. |
 
 ---
@@ -34,7 +34,7 @@ echo "$CR_PAT" | docker login ghcr.io -u <your-github-username> --password-stdin
 
 You should see `Login Succeeded`.
 
-> **Stuck here?** If you see `denied` or `unauthorized`, the login worked but your account cannot see the images yet - that is an access grant, not a Docker problem. Confirm you completed requirement 3 (and that the grant has been applied), then try again. This is the single most common place newcomers get stuck, so it is worth getting right before moving on.
+> **Stuck here?** If you see `denied` or `unauthorized`, the login worked but your account cannot see the images yet - that is an access grant, not a Docker problem. Confirm you accepted the invitation to your `MetaFluent-Dist-NN` organization (requirement 3), then try again. This is the single most common place newcomers get stuck, so it is worth getting right before moving on.
 
 ---
 
@@ -112,7 +112,7 @@ You are looking for `state: FULLY_OPERATIONAL` on every component, including the
 The sample applications ship in the **MetaFluent JMS SDK**. Clone the current milestone (the `stable` branch) and run the prebuilt subscriber (no build needed), asking for a single instrument - here, Vodafone on the simulated `RDF` service:
 
 ```
-git clone --depth 1 -b stable git@github.com:MetaFluent/jms-sdk.git
+git clone --depth 1 -b stable git@github.com:MetaFluent-Dist-NN/jms-sdk.git
 cd jms-sdk
 java -cp "bin/SimpleSubscriberApplication.jar:lib/*" \
      com.metafluent.examples.simplesub.SimpleSubscriber \

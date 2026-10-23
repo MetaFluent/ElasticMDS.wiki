@@ -10,7 +10,7 @@ This is the **Scalable, fine-grained, multi-homed** topology in [[Architecture: 
 
 ## The same images, three ways to run them
 
-Every method below runs the **identical images** (`ghcr.io/metafluent/mf-*`) with the **identical `deployment-config/`** - only the way you launch them differs:
+Every method below runs the **identical images** (`ghcr.io/metafluent-dist-nn/mf-*`) with the **identical `deployment-config/`** - only the way you launch them differs:
 
 | Method | You launch it with | Ideal for |
 |--------|--------------------|-----------|
@@ -26,13 +26,13 @@ The consolidated `mf-core-srvcs` of the Static MDS deployment simply becomes its
 
 | Image | Role | Release |
 |-------|------|---------|
-| `mf-api-gateway` | REST entry point for the cluster | [`deploy-mf-api-gateway`](https://github.com/MetaFluent/deploy-mf-api-gateway/releases/tag/MILESTONE-v6.0.0) |
-| `mf-admin` | ResourceStore (config), network registry, central log | [`deploy-mf-admin`](https://github.com/MetaFluent/deploy-mf-admin/releases/tag/MILESTONE-v6.0.0) |
-| `mf-session` | Authenticates clients and issues session identity | [`deploy-mf-session`](https://github.com/MetaFluent/deploy-mf-session/releases/tag/MILESTONE-v6.0.0) |
-| `mf-pubsub` | Serves publish/subscribe (topic) subscriptions | [`deploy-mf-pubsub`](https://github.com/MetaFluent/deploy-mf-pubsub/releases/tag/MILESTONE-v6.0.0) |
-| `mf-sql` | Serves SQL (relational) queries | [`deploy-mf-sql`](https://github.com/MetaFluent/deploy-mf-sql/releases/tag/MILESTONE-v6.0.0) |
-| `mf-orchestration` | Places and coordinates the projector tier | [`deploy-mf-orchestration`](https://github.com/MetaFluent/deploy-mf-orchestration/releases/tag/MILESTONE-v6.0.0) |
-| `mf-projector-mds` | MDS projector (ETA + MAMA adapters); run one or more | [`deploy-mf-projector-mds`](https://github.com/MetaFluent/deploy-mf-projector-mds/releases/tag/MILESTONE-v6.0.0) |
+| `mf-api-gateway` | REST entry point for the cluster | [`deploy-mf-api-gateway`](https://github.com/MetaFluent-Dist-NN/deploy-mf-api-gateway/releases/tag/MILESTONE-v6.0.0) |
+| `mf-admin` | ResourceStore (config), network registry, central log | [`deploy-mf-admin`](https://github.com/MetaFluent-Dist-NN/deploy-mf-admin/releases/tag/MILESTONE-v6.0.0) |
+| `mf-session` | Authenticates clients and issues session identity | [`deploy-mf-session`](https://github.com/MetaFluent-Dist-NN/deploy-mf-session/releases/tag/MILESTONE-v6.0.0) |
+| `mf-pubsub` | Serves publish/subscribe (topic) subscriptions | [`deploy-mf-pubsub`](https://github.com/MetaFluent-Dist-NN/deploy-mf-pubsub/releases/tag/MILESTONE-v6.0.0) |
+| `mf-sql` | Serves SQL (relational) queries | [`deploy-mf-sql`](https://github.com/MetaFluent-Dist-NN/deploy-mf-sql/releases/tag/MILESTONE-v6.0.0) |
+| `mf-orchestration` | Places and coordinates the projector tier | [`deploy-mf-orchestration`](https://github.com/MetaFluent-Dist-NN/deploy-mf-orchestration/releases/tag/MILESTONE-v6.0.0) |
+| `mf-projector-mds` | MDS projector (ETA + MAMA adapters); run one or more | [`deploy-mf-projector-mds`](https://github.com/MetaFluent-Dist-NN/deploy-mf-projector-mds/releases/tag/MILESTONE-v6.0.0) |
 
 See the [[Image Catalog|Image-Catalog]] for what each image contains. To try the platform without a live feed, add a simulator - see [Use a simulator](#use-a-simulator) below.
 
@@ -70,49 +70,49 @@ Save this as `docker-compose.yml` and run `METAFLUENT_HOST_UID=$(id -u) docker c
 services:
 
   mf-api-gateway:
-    image: ghcr.io/metafluent/mf-api-gateway-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-api-gateway-cfg-stable:milestone
     container_name: mf-api-gateway
     network_mode: host
     environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-admin:
-    image: ghcr.io/metafluent/mf-admin-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-admin-cfg-stable:milestone
     container_name: mf-admin
     network_mode: host
     environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-session:
-    image: ghcr.io/metafluent/mf-session-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-session-cfg-stable:milestone
     container_name: mf-session
     network_mode: host
     environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-pubsub:
-    image: ghcr.io/metafluent/mf-pubsub-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-pubsub-cfg-stable:milestone
     container_name: mf-pubsub
     network_mode: host
     environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-sql:
-    image: ghcr.io/metafluent/mf-sql-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-sql-cfg-stable:milestone
     container_name: mf-sql
     network_mode: host
     environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-orchestration:
-    image: ghcr.io/metafluent/mf-orchestration-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-orchestration-cfg-stable:milestone
     container_name: mf-orchestration
     network_mode: host
     environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-projector-mds:
-    image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-projector-mds-cfg-stable:milestone
     container_name: mf-projector-mds
     network_mode: host
     environment:
@@ -144,7 +144,7 @@ spec:
     spec:
       containers:
         - name: mf-api-gateway
-          image: ghcr.io/metafluent/mf-api-gateway-cfg-stable:milestone
+          image: ghcr.io/metafluent-dist-nn/mf-api-gateway-cfg-stable:milestone
 ---
 apiVersion: v1
 kind: Service
@@ -164,7 +164,7 @@ spec:
     spec:
       containers:
         - name: mf-session
-          image: ghcr.io/metafluent/mf-session-cfg-stable:milestone
+          image: ghcr.io/metafluent-dist-nn/mf-session-cfg-stable:milestone
 ---
 apiVersion: v1
 kind: Service
@@ -184,7 +184,7 @@ spec:
     spec:
       containers:
         - name: mf-projector-mds
-          image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
+          image: ghcr.io/metafluent-dist-nn/mf-projector-mds-cfg-stable:milestone
           env:
             - { name: METAFLUENT_MAMA_DISABLED, value: "true" }   # ETA feeds only; for MAMA see Deployment: Basics, MAMA feeds
 ```
@@ -199,7 +199,7 @@ To evaluate the platform without a live feed, add the `mf-eta-simulator` image -
 
 | Image | Role | Release |
 |-------|------|---------|
-| `mf-eta-simulator` | Synthetic ETA data source | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent/deploy-mf-eta-simulator/releases/tag/MILESTONE-v6.0.0) |
+| `mf-eta-simulator` | Synthetic ETA data source | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent-Dist-NN/deploy-mf-eta-simulator/releases/tag/MILESTONE-v6.0.0) |
 
 Run it the same way as everything else: as another `./run` package, another Compose service, or another `Deployment`. The Compose stanza is the same as in [[Static MDS|Cookbook-Deploy-Static-MDS#use-a-simulator]] - and the projector already finds it at the `localhost` default, nothing to set.
 

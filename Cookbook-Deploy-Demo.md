@@ -21,8 +21,8 @@ This is the **Consolidated** topology in [[Architecture: Advanced|Architecture-A
 
 | Image | Role | Release |
 |-------|------|---------|
-| `mf-mds-consolidated` | A complete market-data server in one image: session, SQL, pub/sub, push/refresh, orchestration, entitlements, config storage, and the ETA/MAMA adapters | [`deploy-mf-mds-consolidated`](https://github.com/MetaFluent/deploy-mf-mds-consolidated/releases/tag/MILESTONE-v6.0.0) |
-| `mf-eta-simulator` | Synthetic ETA data source that replays recorded content, so the system has something to serve without a live feed | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent/deploy-mf-eta-simulator/releases/tag/MILESTONE-v6.0.0) |
+| `mf-mds-consolidated` | A complete market-data server in one image: session, SQL, pub/sub, push/refresh, orchestration, entitlements, config storage, and the ETA/MAMA adapters | [`deploy-mf-mds-consolidated`](https://github.com/MetaFluent-Dist-NN/deploy-mf-mds-consolidated/releases/tag/MILESTONE-v6.0.0) |
+| `mf-eta-simulator` | Synthetic ETA data source that replays recorded content, so the system has something to serve without a live feed | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent-Dist-NN/deploy-mf-eta-simulator/releases/tag/MILESTONE-v6.0.0) |
 
 See the [[Image Catalog|Image-Catalog]] for what each image contains.
 
@@ -49,7 +49,7 @@ Save this as `docker-compose.yml` and run `METAFLUENT_HOST_UID=$(id -u) docker c
 services:
 
   mf-mds-consolidated:
-    image: ghcr.io/metafluent/mf-mds-consolidated-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-mds-consolidated-cfg-stable:milestone
     container_name: mf-mds-consolidated
     network_mode: host
     environment:
@@ -60,7 +60,7 @@ services:
       - ./data:/app/data
 
   mf-eta-simulator:
-    image: ghcr.io/metafluent/mf-eta-simulator-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-eta-simulator-cfg-stable:milestone
     container_name: mf-eta-simulator
     network_mode: host
     environment:

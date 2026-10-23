@@ -13,7 +13,7 @@ One difference from an ordinary database is worth stating up front: a MetaFluent
 The driver and the example applications ship in the **MetaFluent JDBC SDK** (`jdbc-sdk`). The current milestone is on the `stable` branch:
 
 ```
-git clone --depth 1 -b stable git@github.com:MetaFluent/jdbc-sdk.git
+git clone --depth 1 -b stable git@github.com:MetaFluent-Dist-NN/jdbc-sdk.git
 ```
 
 To use a specific milestone, clone its tag instead - for example `-b MILESTONE-v6.2.0`. Milestone tags follow the `MILESTONE-v<major>.<minor>.<patch>` convention; releases are tagged `RELEASE-v<major>.<minor>.<patch>`.

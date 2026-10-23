@@ -25,13 +25,13 @@ The core and projector images are the **same** as every other deployment. Scalin
 
 | Image | Role | Release |
 |-------|------|---------|
-| `mf-api-gateway` | REST entry point for the cluster | [`deploy-mf-api-gateway`](https://github.com/MetaFluent/deploy-mf-api-gateway/releases/tag/MILESTONE-v6.0.0) |
-| `mf-admin` | ResourceStore (config), network registry, central log | [`deploy-mf-admin`](https://github.com/MetaFluent/deploy-mf-admin/releases/tag/MILESTONE-v6.0.0) |
-| `mf-core-srvcs` | Session, SQL, pub/sub, and orchestration in one container | [`deploy-mf-core-srvcs`](https://github.com/MetaFluent/deploy-mf-core-srvcs/releases/tag/MILESTONE-v6.0.0) |
-| `mf-projector-mds` | MDS projector; the tier that scales | [`deploy-mf-projector-mds`](https://github.com/MetaFluent/deploy-mf-projector-mds/releases/tag/MILESTONE-v6.0.0) |
-| `mf-projector-compute` | Compute tier; scales alongside the MDS tier | [`deploy-mf-projector-compute`](https://github.com/MetaFluent/deploy-mf-projector-compute/releases/tag/MILESTONE-v6.0.0) |
-| `mf-dcm` _(Docker)_ | Carries out scale decisions on Docker | [`deploy-mf-dcm`](https://github.com/MetaFluent/deploy-mf-dcm/releases/tag/MILESTONE-v6.0.0) |
-| `mf-k8s-cm` _(Kubernetes)_ | Carries out scale decisions on Kubernetes | [`deploy-mf-k8s-cm`](https://github.com/MetaFluent/deploy-mf-k8s-cm/releases/tag/MILESTONE-v6.0.0) |
+| `mf-api-gateway` | REST entry point for the cluster | [`deploy-mf-api-gateway`](https://github.com/MetaFluent-Dist-NN/deploy-mf-api-gateway/releases/tag/MILESTONE-v6.0.0) |
+| `mf-admin` | ResourceStore (config), network registry, central log | [`deploy-mf-admin`](https://github.com/MetaFluent-Dist-NN/deploy-mf-admin/releases/tag/MILESTONE-v6.0.0) |
+| `mf-core-srvcs` | Session, SQL, pub/sub, and orchestration in one container | [`deploy-mf-core-srvcs`](https://github.com/MetaFluent-Dist-NN/deploy-mf-core-srvcs/releases/tag/MILESTONE-v6.0.0) |
+| `mf-projector-mds` | MDS projector; the tier that scales | [`deploy-mf-projector-mds`](https://github.com/MetaFluent-Dist-NN/deploy-mf-projector-mds/releases/tag/MILESTONE-v6.0.0) |
+| `mf-projector-compute` | Compute tier; scales alongside the MDS tier | `deploy-mf-projector-compute` |
+| `mf-dcm` _(Docker)_ | Carries out scale decisions on Docker | `deploy-mf-dcm` |
+| `mf-k8s-cm` _(Kubernetes)_ | Carries out scale decisions on Kubernetes | `deploy-mf-k8s-cm` |
 
 See the [[Image Catalog|Image-Catalog]] for what each image contains. To try the platform without a live feed, add a simulator - see [Use a simulator](#use-a-simulator) below.
 
@@ -49,28 +49,28 @@ Save this as `docker-compose.yml`:
 services:
 
   mf-api-gateway:
-    image: ghcr.io/metafluent/mf-api-gateway-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-api-gateway-cfg-stable:milestone
     container_name: mf-api-gateway
     network_mode: host
     environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-admin:
-    image: ghcr.io/metafluent/mf-admin-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-admin-cfg-stable:milestone
     container_name: mf-admin
     network_mode: host
     environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-core-srvcs:
-    image: ghcr.io/metafluent/mf-core-srvcs-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-core-srvcs-cfg-stable:milestone
     container_name: mf-core-srvcs
     network_mode: host
     environment: { METAFLUENT_HOST_UID: "${METAFLUENT_HOST_UID}" }
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-dcm:
-    image: ghcr.io/metafluent/mf-dcm-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-dcm-cfg-stable:milestone
     container_name: mf-dcm
     network_mode: host
     working_dir: ${PWD}
@@ -86,7 +86,7 @@ services:
   # Scalable tiers: dcm starts and scales these; they are profile-gated so
   # `docker compose up` leaves them to dcm.
   mf-projector-mds:
-    image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-projector-mds-cfg-stable:milestone
     network_mode: host
     profiles: ["scalable"]
     labels: { mf.scalable: "true" }
@@ -96,7 +96,7 @@ services:
     volumes: [ "./logs:/app/logs", "./data:/app/data" ]
 
   mf-projector-compute:
-    image: ghcr.io/metafluent/mf-projector-compute-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-projector-compute-cfg-stable:milestone
     network_mode: host
     profiles: ["scalable"]
     labels: { mf.scalable: "true" }
@@ -158,7 +158,7 @@ spec:
       serviceAccountName: mf-k8s-cm
       containers:
         - name: mf-k8s-cm
-          image: ghcr.io/metafluent/mf-k8s-cm-cfg-stable:milestone
+          image: ghcr.io/metafluent-dist-nn/mf-k8s-cm-cfg-stable:milestone
 ```
 
 Orchestration (in `mf-core-srvcs`) drives the scaling; `mf-k8s-cm` creates and removes the `mf-projector-mds` and `mf-projector-compute` pods to match. Set the target namespace and ServiceAccount in the manager's `deployment-config/`.

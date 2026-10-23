@@ -10,7 +10,7 @@ This is the **Fixed-capacity, multi-homed** topology in [[Architecture: Advanced
 
 ## The same images, three ways to run them
 
-Every method below runs the **identical images** (`ghcr.io/metafluent/mf-*`) with the **identical `deployment-config/`** - only the way you launch them differs:
+Every method below runs the **identical images** (`ghcr.io/metafluent-dist-nn/mf-*`) with the **identical `deployment-config/`** - only the way you launch them differs:
 
 | Method | You launch it with | Ideal for |
 |--------|--------------------|-----------|
@@ -26,10 +26,10 @@ Pick the one that fits where you are running it. The configuration you write is 
 
 | Image | Role | Release |
 |-------|------|---------|
-| `mf-api-gateway` | REST entry point for the cluster | [`deploy-mf-api-gateway`](https://github.com/MetaFluent/deploy-mf-api-gateway/releases/tag/MILESTONE-v6.0.0) |
-| `mf-admin` | ResourceStore (config), network registry, central log | [`deploy-mf-admin`](https://github.com/MetaFluent/deploy-mf-admin/releases/tag/MILESTONE-v6.0.0) |
-| `mf-core-srvcs` | Session, SQL, pub/sub, and orchestration in one container | [`deploy-mf-core-srvcs`](https://github.com/MetaFluent/deploy-mf-core-srvcs/releases/tag/MILESTONE-v6.0.0) |
-| `mf-projector-mds` | MDS projector (ETA + MAMA adapters); run one or more | [`deploy-mf-projector-mds`](https://github.com/MetaFluent/deploy-mf-projector-mds/releases/tag/MILESTONE-v6.0.0) |
+| `mf-api-gateway` | REST entry point for the cluster | [`deploy-mf-api-gateway`](https://github.com/MetaFluent-Dist-NN/deploy-mf-api-gateway/releases/tag/MILESTONE-v6.0.0) |
+| `mf-admin` | ResourceStore (config), network registry, central log | [`deploy-mf-admin`](https://github.com/MetaFluent-Dist-NN/deploy-mf-admin/releases/tag/MILESTONE-v6.0.0) |
+| `mf-core-srvcs` | Session, SQL, pub/sub, and orchestration in one container | [`deploy-mf-core-srvcs`](https://github.com/MetaFluent-Dist-NN/deploy-mf-core-srvcs/releases/tag/MILESTONE-v6.0.0) |
+| `mf-projector-mds` | MDS projector (ETA + MAMA adapters); run one or more | [`deploy-mf-projector-mds`](https://github.com/MetaFluent-Dist-NN/deploy-mf-projector-mds/releases/tag/MILESTONE-v6.0.0) |
 
 See the [[Image Catalog|Image-Catalog]] for what each image contains. To try the platform without a live feed, add a simulator - see [Use a simulator](#use-a-simulator) below.
 
@@ -75,7 +75,7 @@ Save this as `docker-compose.yml` and run `METAFLUENT_HOST_UID=$(id -u) docker c
 services:
 
   mf-api-gateway:
-    image: ghcr.io/metafluent/mf-api-gateway-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-api-gateway-cfg-stable:milestone
     container_name: mf-api-gateway
     network_mode: host
     environment:
@@ -85,7 +85,7 @@ services:
       - ./data:/app/data
 
   mf-admin:
-    image: ghcr.io/metafluent/mf-admin-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-admin-cfg-stable:milestone
     container_name: mf-admin
     network_mode: host
     environment:
@@ -95,7 +95,7 @@ services:
       - ./data:/app/data
 
   mf-core-srvcs:
-    image: ghcr.io/metafluent/mf-core-srvcs-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-core-srvcs-cfg-stable:milestone
     container_name: mf-core-srvcs
     network_mode: host
     environment:
@@ -106,7 +106,7 @@ services:
 
   # Two projectors, partitioned by feed. Same image, one variable apart.
   mf-projector-mds-bpipe:
-    image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-projector-mds-cfg-stable:milestone
     container_name: mf-projector-mds-bpipe
     network_mode: host
     environment:
@@ -118,7 +118,7 @@ services:
       - ./data:/app/data
 
   mf-projector-mds-other:
-    image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-projector-mds-cfg-stable:milestone
     container_name: mf-projector-mds-other
     network_mode: host
     environment:
@@ -151,7 +151,7 @@ spec:
     spec:
       containers:
         - name: mf-api-gateway
-          image: ghcr.io/metafluent/mf-api-gateway-cfg-stable:milestone
+          image: ghcr.io/metafluent-dist-nn/mf-api-gateway-cfg-stable:milestone
 ---
 apiVersion: v1
 kind: Service
@@ -172,7 +172,7 @@ spec:
     spec:
       containers:
         - name: mf-admin
-          image: ghcr.io/metafluent/mf-admin-cfg-stable:milestone
+          image: ghcr.io/metafluent-dist-nn/mf-admin-cfg-stable:milestone
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -185,7 +185,7 @@ spec:
     spec:
       containers:
         - name: mf-core-srvcs
-          image: ghcr.io/metafluent/mf-core-srvcs-cfg-stable:milestone
+          image: ghcr.io/metafluent-dist-nn/mf-core-srvcs-cfg-stable:milestone
 ---
 # --- projectors: two instances, partitioned by feed ------------------------
 apiVersion: apps/v1
@@ -199,7 +199,7 @@ spec:
     spec:
       containers:
         - name: mf-projector-mds
-          image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
+          image: ghcr.io/metafluent-dist-nn/mf-projector-mds-cfg-stable:milestone
           env:
             - { name: METAFLUENT_MAMA_DISABLED, value: "true" }   # ETA feeds only; for MAMA see Deployment: Basics, MAMA feeds
             - { name: METAFLUENT_ETA_FEED_INCLUSIONS, value: "BPIPE" }
@@ -215,7 +215,7 @@ spec:
     spec:
       containers:
         - name: mf-projector-mds
-          image: ghcr.io/metafluent/mf-projector-mds-cfg-stable:milestone
+          image: ghcr.io/metafluent-dist-nn/mf-projector-mds-cfg-stable:milestone
           env:
             - { name: METAFLUENT_MAMA_DISABLED, value: "true" }   # ETA feeds only; for MAMA see Deployment: Basics, MAMA feeds
             - { name: METAFLUENT_ETA_FEED_EXCLUSIONS, value: "BPIPE" }
@@ -231,7 +231,7 @@ To evaluate the platform without a live feed, add the `mf-eta-simulator` image -
 
 | Image | Role | Release |
 |-------|------|---------|
-| `mf-eta-simulator` | Synthetic ETA data source | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent/deploy-mf-eta-simulator/releases/tag/MILESTONE-v6.0.0) |
+| `mf-eta-simulator` | Synthetic ETA data source | [`deploy-mf-eta-simulator`](https://github.com/MetaFluent-Dist-NN/deploy-mf-eta-simulator/releases/tag/MILESTONE-v6.0.0) |
 
 The simulator *is* the ETA server, and on a single-host deployment it is already reachable at the `localhost` default - nothing to set.
 
@@ -239,7 +239,7 @@ Run it the same way as everything else: as another `./run` package, another Comp
 
 ```yaml
   mf-eta-simulator:
-    image: ghcr.io/metafluent/mf-eta-simulator-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-eta-simulator-cfg-stable:milestone
     container_name: mf-eta-simulator
     network_mode: host
     environment:

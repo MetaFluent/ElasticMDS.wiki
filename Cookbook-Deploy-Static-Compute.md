@@ -24,7 +24,7 @@ This is the Static MDS deployment with one image added, `mf-projector-compute`. 
 
 | Image | Role | Release |
 |-------|------|---------|
-| `mf-projector-compute` | Derives computed and interpolated content from other projectors' output | [`deploy-mf-projector-compute`](https://github.com/MetaFluent/deploy-mf-projector-compute/releases/tag/MILESTONE-v6.0.0) |
+| `mf-projector-compute` | Derives computed and interpolated content from other projectors' output | `deploy-mf-projector-compute` |
 
 It joins the [Static MDS images](Cookbook-Deploy-Static-MDS#images-you-need): gateway, admin, core services, and one or more MDS projectors.
 
@@ -50,7 +50,7 @@ Take the [Static MDS Compose file](Cookbook-Deploy-Static-MDS#docker-static-mds)
 
 ```yaml
   mf-projector-compute:
-    image: ghcr.io/metafluent/mf-projector-compute-cfg-stable:milestone
+    image: ghcr.io/metafluent-dist-nn/mf-projector-compute-cfg-stable:milestone
     container_name: mf-projector-compute
     network_mode: host
     environment:
@@ -81,7 +81,7 @@ spec:
     spec:
       containers:
         - name: mf-projector-compute
-          image: ghcr.io/metafluent/mf-projector-compute-cfg-stable:milestone
+          image: ghcr.io/metafluent-dist-nn/mf-projector-compute-cfg-stable:milestone
           env:
             - { name: METAFLUENT_PUBSUB_ADAPTER_CONNECTION, value: "mf-session:8900" }
 ```
