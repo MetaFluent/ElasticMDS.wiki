@@ -81,7 +81,7 @@ Clients do not choose endpoints; the servers hand them out. A client connects to
 - **Each listener advertises whether it serves TLS.** A listener in required mode advertises `tls=on`. A listener in off mode advertises `tls=off`. A listener in offered mode serves both kinds of client, so it matches either.
 - **A client is sent to an endpoint of its own kind.** A session that arrived over TLS is directed only to listeners that serve TLS, and a plaintext session only to listeners that serve plaintext. A browser on `wss://` stays on `wss://`.
 - **Internal reads follow the reader.** When a node reads another node's results, orchestration places the work on listeners that match the reader's TLS setting.
-- **The client's own setting has the last word.** A client that requires TLS always performs the handshake and verifies the server, and it declines an endpoint that advertises plaintext. If a mismatch ever occurs, the result is a clear connection error.
+- **The client's own setting has the last word.** A client that requires TLS always performs the handshake and verifies the server, on every connection it makes. If it ever reaches an endpoint that serves only plaintext, the handshake fails with a clear connection error, and no data is sent without encryption.
 
 The practical effect: turn TLS on in the client, and the whole session, redirects included, uses TLS.
 
