@@ -22,7 +22,7 @@ Trace operations are addressed to the session-server API. The `*` element reache
 `trace` is required and takes a trace specification. All other parameters are optional selectors that narrow what the trace covers.
 
 ```
-curl -X POST "http://mf-api-gateway:9090/api/session-server/v1/*/traces?trace=orchestration:SHARD_CONTENT_BINDING+,orchestration:REQUEST&user=alice&table=md.quotes.rdf&minutes=10"
+curl -X POST "http://mf-api-gateway:9090/api/session-server/v1/*/traces?trace=orchestration:SHARD_CONTENT_BINDING:VERBOSE,orchestration:REQUEST&user=alice&table=md.quotes.rdf&minutes=10"
 ```
 
 The response is the new trace ID.
@@ -41,13 +41,13 @@ The response is the new trace ID.
 A specification is a comma-separated list of entries:
 
 - `subsystem:CATEGORY` - the category at basic detail.
-- `subsystem:CATEGORY+` - the category at verbose detail.
-- `subsystem:*` or `subsystem:*+` - every category of a subsystem, at basic or verbose detail.
+- `subsystem:CATEGORY:VERBOSE` - the category at verbose detail.
+- `subsystem:*` or `subsystem:*:VERBOSE` - every category of a subsystem, at basic or verbose detail.
 
-Names are case-sensitive. An unknown name is rejected with a message that lists the valid ones. For example:
+Names and levels are case-sensitive. An unknown name or level is rejected with a message that lists the valid ones. For example:
 
 ```
-orchestration:SHARD_CONTENT_BINDING+,orchestration:REQUEST
+orchestration:SHARD_CONTENT_BINDING:VERBOSE,orchestration:REQUEST
 ```
 
 The `orchestration` subsystem provides categories today, and further subsystems are added over time. To list the subsystems and categories, each with its cost (`LIGHT` or `PER_ITEM`), a description, and the duration limits:
