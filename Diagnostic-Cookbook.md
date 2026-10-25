@@ -106,7 +106,23 @@ Each trace line in the logs starts with the category and the full trace ID, foll
 TRACE [subsystem.CATEGORY] [traceID=<full trace ID>] ...
 ```
 
-Search the logs for the trace ID to find everything a given trace produced.
+The log service collects a trace's records from every container. To read them, newest first:
+
+```
+curl "http://mf-api-gateway:9090/api/log-service/v1/queryLogs?traceID=<ID>&limit=200"
+```
+
+`since` (epoch milliseconds), `text` (a substring the line must contain), `limit`, and `block=true` (wait for the next records) work as they do for the other log queries. Each record has the full trace line as its message, plus the trace IDs, subsystem, category, and level as separate fields.
+
+If any records were dropped, either because a container produced them faster than it could send them or because the trace reached the log service's limit, the first record in the results says how many and where.
+
+The log service keeps a trace's records for 60 minutes after its last record, up to 10,000 records per trace and 50 traces at a time. To see which traces it currently holds:
+
+```
+curl http://mf-api-gateway:9090/api/log-service/v1/traces
+```
+
+The same lines also appear in each container's own log, so you can search those for the trace ID too.
 
 ## Related pages
 - [[Monitoring & Diagnostics|Operations-Monitoring]]
