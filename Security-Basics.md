@@ -59,7 +59,7 @@ A site that manages its own secrets can place its own value at the same path ins
 
 ## Transport security
 
-Elastic MDS can encrypt and authenticate every connection it serves or makes: client APIs (JMS, JDBC), browser clients over secure WebSockets, the connections between nodes, the API gateway's two doors, the single sign-on doorway and the dashboard. TLS is off by default and you turn it on connection by connection, with an **offered** mode that lets plaintext and TLS clients share a port while you migrate. Certificates and host names are always verified. See **[[Architecture: TLS|Architecture-TLS]]** for the model, **[[Deployment: TLS|Deployment-TLS]]** to set it up, and **[[Configuration: TLS|Configuration-TLS]]** for the settings.
+Elastic MDS can encrypt and authenticate every connection it serves or makes: client APIs (JMS, JDBC), browser clients over secure WebSockets, the connections between nodes, the API gateway's two doors and the single sign-on doorway. TLS is off by default and you turn it on connection by connection, with an **offered** mode that lets plaintext and TLS clients share a port while you migrate. Certificates and host names are always verified. See **[[Architecture: TLS|Architecture-TLS]]** for the model, **[[Deployment: TLS|Deployment-TLS]]** to set it up, and **[[Configuration: TLS|Configuration-TLS]]** for the settings.
 
 ---
 

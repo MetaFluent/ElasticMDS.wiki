@@ -32,7 +32,6 @@ TLS is off by default. A deployment with no TLS configuration behaves exactly as
 | API gateway - the machine door | The nodes' own registration and coordination traffic | HTTPS on the machine door |
 | Internal HTTP | Every node's calls to the gateway, and the gateway's calls to other nodes | One setting per node |
 | SSO login doorway | Browsers signing in | HTTPS on the doorway |
-| Dashboard | Browsers | HTTPS on the dashboard image |
 
 Each row is independent. You can encrypt the client-facing servers and leave the private network as it is, or encrypt everything; [[Configuration: TLS|Configuration-TLS]] has a worked example of each.
 
@@ -96,7 +95,7 @@ The API gateway has two doors, and each can serve HTTPS:
 
 Every node also makes internal HTTP calls to the gateway, and the gateway makes calls to other nodes' doors. These calls are all HTTP or all HTTPS together, so the people door, the machine door and the node's internal HTTP setting move as one: all required, or all off. A node whose settings disagree stops at start and names the settings. When a node registers, it announces the scheme of each door, so callers connect with the right one.
 
-The SSO login doorway and the dashboard are HTTPS-capable in the same way. A dashboard served over HTTPS calls the gateway's people door with the page's scheme, so it needs that door on HTTPS too.
+The SSO login doorway is HTTPS-capable in the same way.
 
 ---
 

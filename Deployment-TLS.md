@@ -1,6 +1,6 @@
 # Deployment: TLS
 
-This page takes you from a plaintext deployment to a TLS one: where the certificate files go, how to mount them in Docker Compose and Kubernetes, what a certificate has to name, how renewals are picked up without a restart, how to put HTTPS on the dashboard, and a step-by-step migration that keeps existing clients working. Install first and refine later: the profiles and settings themselves are described in [[Configuration: TLS|Configuration-TLS]], and the model behind them in [[Architecture: TLS|Architecture-TLS]].
+This page takes you from a plaintext deployment to a TLS one: where the certificate files go, how to mount them in Docker Compose and Kubernetes, what a certificate has to name, how renewals are picked up without a restart, and a step-by-step migration that keeps existing clients working. Install first and refine later: the profiles and settings themselves are described in [[Configuration: TLS|Configuration-TLS]], and the model behind them in [[Architecture: TLS|Architecture-TLS]].
 
 **Audience:** Operator, Architect.
 
@@ -146,40 +146,6 @@ A change to `profiles.json` itself - adding, removing or renaming a profile, cha
 
 ---
 
-## The dashboard
-
-The dashboard image serves HTTPS when you give it a certificate and key in PEM form:
-
-| Variable | Value |
-|---|---|
-| `DASHBOARD_TLS_CERT` | The certificate chain, PEM (`BEGIN CERTIFICATE`), server certificate first. |
-| `DASHBOARD_TLS_KEY` | The unencrypted private key, PEM (`BEGIN PRIVATE KEY`). |
-| `DASHBOARD_TLS_RELOAD_INTERVAL_SECONDS` | How often renewed files are checked. Default 60; 0 turns checking off. |
-
-With the first two set, the dashboard serves HTTPS only, on port 443 (TLS 1.3 and 1.2), and port 80 is closed. These are the same files as a PEM TLS profile, so a Kubernetes TLS Secret works directly.
-
-```
-docker run --rm -d --name mf-apache-dashboard -p 8443:443 \
-    -v /path/to/tls:/tls:ro \
-    -e DASHBOARD_TLS_CERT=/tls/tls.crt -e DASHBOARD_TLS_KEY=/tls/tls.key \
-    ghcr.io/metafluent/mf-apache-dashboard:latest
-```
-
-If you hold a PKCS12 keystore, convert it to the two PEM files with openssl:
-
-```
-openssl pkcs12 -in store.p12 -nokeys -out tls.crt
-openssl pkcs12 -in store.p12 -nocerts -nodes -out tls.key
-```
-
-The dashboard checks its files at start and stops with a message saying which one when only one variable is set, a file cannot be read, a file is not PEM, the key is encrypted, or the key does not match the certificate.
-
-Renewed files follow the same pattern as the nodes. Each interval the dashboard compares the content of the two files with what it last saw. Changed files that pass the checks are loaded with a graceful restart of the web server, which lets open connections finish; new connections get the renewed certificate, and the log says which one is in use. Changed files that fail are reported once, and the previous certificate stays in use until the files are complete.
-
-The dashboard calls the API gateway with the page's scheme, so a dashboard on HTTPS needs the gateway's people door on HTTPS too (`restServer.tls`, see [[Configuration: TLS|Configuration-TLS]]).
-
----
-
 ## Migrating from plaintext, step by step
 
 Offered mode lets a listener serve plaintext and TLS clients on the same port, so you move to TLS one client at a time with no cutover moment. The migration has four steps.
@@ -199,7 +165,7 @@ These lines go in the component's file under `deployment-config/settings/` (see 
 
 **4. Set the listeners to required.** When every client uses TLS, change `offered:public` to `required:public`. Plaintext connections are no longer accepted, and the listeners advertise `tls=on`.
 
-The gateway's doors and the node's internal HTTP calls move as one group, because each door serves either HTTP or HTTPS on its port. When you are ready, set `restServer.tls`, `restServer.machineTls` and `internalHttp.tls` to `required:<profile>` on the gateway and the other nodes together, and restart. Move the dashboard and the SSO doorway at the same time.
+The gateway's doors and the node's internal HTTP calls move as one group, because each door serves either HTTP or HTTPS on its port. When you are ready, set `restServer.tls`, `restServer.machineTls` and `internalHttp.tls` to `required:<profile>` on the gateway and the other nodes together, and restart. Move the SSO doorway at the same time.
 
 ---
 

@@ -93,7 +93,7 @@ A network named in `tlsNetworks` must be one the listener binds; a misspelt name
 |---|---|---|---|
 | `com.metafluent.blueprint.core.utilities` | `restServer.tls` | `off` | The people door: `off` (HTTP) or `required:<profile>` (HTTPS). The profile's certificate names the host clients use for the gateway. API documents then give `https` addresses. |
 | `com.metafluent.blueprint.core.utilities` | `restServer.machineTls` | `off` | The machine door, in the same form. The certificate names the host this node advertises for its machine door (`restServer.machineHost`). |
-| `com.metafluent.blueprint.security.rest.sso` | `sso.tls` | `off` | The SSO login doorway: `off` or `required:<profile>`. The certificate names the host browsers use to reach it. With HTTPS, `sso.acsURL`, `sso.tokenIssuer` and the dashboard addresses use `https` URLs too. |
+| `com.metafluent.blueprint.security.rest.sso` | `sso.tls` | `off` | The SSO login doorway: `off` or `required:<profile>`. The certificate names the host browsers use to reach it. With HTTPS, `sso.acsURL`, `sso.tokenIssuer` and the redirect addresses it is configured with use `https` URLs too. |
 
 `restServer.tls`, `restServer.machineTls` and `internalHttp.tls` are all `required:<profile>` or all `off`. A node whose three settings disagree stops at start and names the settings. Their profiles may differ.
 
@@ -213,7 +213,7 @@ com.metafluent.blueprint.network.registry.internalHttp.tls=required:internal
 com.metafluent.blueprint.security.rest.sso.sso.tls=required:public
 ```
 
-Certificate names: each listener's certificate names the host its clients use; the `internal` certificate carries `fabric.internal` for the mesh. The `public` certificate on the people door must be one the nodes trust, which the shared CA in `ca.crt` provides, because every node also calls that door. Put the dashboard on HTTPS as well (see [[Deployment: TLS|Deployment-TLS]]).
+Certificate names: each listener's certificate names the host its clients use; the `internal` certificate carries `fabric.internal` for the mesh. The `public` certificate on the people door must be one the nodes trust, which the shared CA in `ca.crt` provides, because every node also calls that door.
 
 ### Mutual TLS for internal connections
 
