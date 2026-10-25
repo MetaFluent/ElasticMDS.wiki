@@ -116,7 +116,7 @@ curl "http://mf-api-gateway:9090/api/log-service/v1/queryLogs?traceID=<ID>&limit
 
 If any records were dropped, either because a container produced them faster than it could send them or because the trace reached the log service's limit, the first record in the results says how many and where.
 
-The log service keeps a trace's records for 60 minutes after its last record, up to 10,000 records per trace and 50 traces at a time. To see which traces it currently holds:
+By default the log service keeps a trace's records for 60 minutes after its last record, up to 10,000 records per trace and 50 traces at a time (settings `centralizedLogService.traceRetentionMinutes`, `centralizedLogService.maxTraceRecords`, and `centralizedLogService.maxTraces`). To see which traces it currently holds:
 
 ```
 curl http://mf-api-gateway:9090/api/log-service/v1/traces
